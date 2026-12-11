@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#faf9f5">
+  <script>
+    (() => {
+      let preference;
+      try { preference = localStorage.getItem('oyunluk:theme'); } catch {}
+      const dark = preference === 'dark' || (preference !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      document.querySelector('meta[name="theme-color"]').content = dark ? '#161b17' : '#faf9f5';
+    })();
+  </script>
+  <meta name="description" content="TOKO PLAY, bir ekran ve herkesin kendi telefonuyla oynanan mini oyun masası.">
+  <meta property="og:title" content="TOKO PLAY">
+  <meta property="og:description" content="Odayı aç, QR davetini paylaş ve arkadaşlarınla mini oyunlar oyna.">
+  <meta property="og:type" content="website">
+  <title>TOKO PLAY — Arkadaşlarla mini oyunlar</title>
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./assets/style.css">
+  <link rel="stylesheet" href="./assets/room.css">
+  <script defer src="./assets/vendor/peerjs.min.js"></script>
+  <script defer src="./assets/vendor/qrcode.js"></script>
+  <script type="module" src="./src/app.mjs"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">İçeriğe geç</a>
+  <header class="site-header" id="header"></header>
+  <main id="main" tabindex="-1"><p class="loading">TOKO PLAY açılıyor…</p></main>
+  <div id="toast" role="status"></div>
+  <noscript>TOKO PLAY’i kullanmak için tarayıcınızda JavaScript’i açın.</noscript>
+</body>
+</html>
