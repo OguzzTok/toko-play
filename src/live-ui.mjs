@@ -1,15 +1,4 @@
-import { QUIZ_TOPICS } from './quiz.mjs';
-import { esc, icon } from './ui.mjs';
-
-export function topicPicker(selected) {
-  const topics = [{ id: 'random', name: 'Rastgele' }, ...QUIZ_TOPICS];
-  return `<p class="intro">Bir konu seç veya masaya rastgele bir konu bırak.</p>
-    <div class="quiz-topics" role="group" aria-label="Bilgi yarışı konuları">${topics.map(topic => `
-      <button type="button" class="quiz-topic" data-action="quiz-topic" data-value="${topic.id}" aria-pressed="${selected === topic.id}">
-        <strong>${topic.name}</strong>${topic.questions ? `<small>${topic.questions.length} soru</small>` : '<small>Tüm konulardan</small>'}
-      </button>`).join('')}
-    </div><button class="button primary" data-action="quiz-start">Soruyu başlat</button>`;
-}
+import { esc, icon } from './ui.mjs?v=4';
 
 export function quizOptions(options, playable = false, correct = null) {
   return `<div class="quiz-options">${options.map((option, index) => {

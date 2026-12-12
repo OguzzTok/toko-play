@@ -1,6 +1,6 @@
 export const GAMES = [
   { id: 'quiz', name: 'Bilgi Yarışı', group: 'Bilgi', icon: 'bulb', tone: 'yellow', min: 2,
-    description: 'Konunu seç. Dört şıktan doğru olanı hızla bul.', rules: 'Moderatör tur başında bir konu seçer veya konuyu rastgele belirler. Soruyu 18 saniyede yanıtla. Doğru cevap, hızına göre 60–100 puan kazandırır.', span: '18 sn' },
+    description: 'Konuna oy ver. Dört şıktan doğru olanı hızla bul.', rules: 'Oyuncular tur başında konuya oy verir. Soruyu 18 saniyede yanıtla. Doğru cevap, hızına göre 60–100 taban puanı kazandırır.', span: '18 sn' },
   { id: 'impostor', name: 'İki Doğru Bir Yalan', group: 'Sohbet', icon: 'masks', tone: 'lilac', min: 3,
     description: 'Arkadaşının üç cümlesinden hangisi yalan?', rules: 'Bir oyuncu kendisi hakkında iki doğru cümle ve bir yalan yazar. Yalanı bulan 100 puan, anlatıcı ise kandırdığı her oyuncu için 50 puan alır. Anlatıcının puanı 100 ile sınırlıdır.', span: '80 sn' },
   { id: 'closest', name: 'En Yakın', group: 'Bilgi', icon: 'target', tone: 'peach', min: 2,

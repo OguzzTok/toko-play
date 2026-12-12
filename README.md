@@ -6,7 +6,7 @@ TOKO PLAY, bir ortak ekran ve herkesin kendi telefonuyla oynanan Türkçe bir mi
 
 - **Oyuncu sınırı** 2–12. Oyunlar en az iki veya üç oyuncuyla açılır.
 - **Parti süresi** 1–30 tur veya sınırsız. Her turda bir mini oyun oynanır. Sınırsız partiyi moderatör **Partiyi bitir** düğmesiyle kapatır.
-- **Oyun seçimi** elle, kategoriye göre veya rastgele yapılır. Elle seçilen oyunlar seçim sırasıyla tekrar eder. Diğer iki yöntemde uygun oyunlar karıştırılır. Gereken oyuncu sayısına ulaşılamayan oyunlar atlanır.
+- **Oyun havuzu** elle, kategoriye göre veya tüm oyunlardan hazırlanır. Oyuncular her turda havuzdan çıkan en fazla üç adaya oy verir. Oylar eşitse veya kimse oy kullanmazsa oyun kurayla seçilir. Havuzda tek uygun oyun kalırsa doğrudan o oyun açılır.
 - **Görünüm** ilk ziyarette cihazın temasını izler. Üst menüden açık, koyu veya sistem görünümünü seçebilirsin. Seçim tarayıcıda saklanır.
 
 ## Kredi sistemi
@@ -29,9 +29,10 @@ Tur sonuçları, parti sıralaması ve oda puanları ortak ekranda görünür. A
 
 ### Bilgi Yarışı, Çiz ve Bul ve puanlar
 
-- **Bilgi Yarışı** Her bilgi turunun girişinde moderatör yedi konudan birini seçer veya konuyu rastgele belirler. Bir soru ve dört seçenek 18 saniye açık kalır. Doğru cevap, kalan sürenin oranına göre 60–100 puan getirir. Fenerbahçe konusu 12 tarih sorusu içerir. [Kulüp tüzüğü](https://www.fenerbahce.org/FB/files/b7/b742554f-af96-476f-b113-07c7d28ac878.pdf#page=4) · [TFF lig tarihçesi](https://www.tff.org/default.aspx?pageID=545) · [TFF 1988–89 sezonu](https://www.tff.org/Resources/Tamsaha/225/10-11/) · [UEFA 2007–08 arşivi](https://www.uefa.com/uefachampionsleague/news/01cb-0e6f27fae704-18b9845f6871-1000--no-margin-for-error-in-istanbul/) · [UEFA 2012–13 arşivi](https://www.uefa.com/uefaeuropaleague/news/025a-0ea90b653f78-c44bf497063d-1000--benfica-and-fenerbahce-s-final-reckoning/)
+- **Bilgi Yarışı** Her bilgi turunun girişinde oyuncular yedi konudan birine veya rastgele seçime oy verir. Bir soru ve dört seçenek 18 saniye açık kalır. Doğru cevap, kalan sürenin oranına göre 60–100 taban puanı getirir. Fenerbahçe konusu 12 tarih sorusu içerir. [Kulüp tüzüğü](https://www.fenerbahce.org/FB/files/b7/b742554f-af96-476f-b113-07c7d28ac878.pdf#page=4) · [TFF lig tarihçesi](https://www.tff.org/default.aspx?pageID=545) · [TFF 1988–89 sezonu](https://www.tff.org/Resources/Tamsaha/225/10-11/) · [UEFA 2007–08 arşivi](https://www.uefa.com/uefachampionsleague/news/01cb-0e6f27fae704-18b9845f6871-1000--no-margin-for-error-in-istanbul/) · [UEFA 2012–13 arşivi](https://www.uefa.com/uefaeuropaleague/news/025a-0ea90b653f78-c44bf497063d-1000--benfica-and-fenerbahce-s-final-reckoning/)
 - **Çiz ve Bul** Kelime yalnızca sırası gelen çizere gösterilir. Diğer oyuncular canlı sohbete yazar. Bilen oyuncu ve puanı sohbette duyurulur, kelime tur sonunda açılır. Doğru tahmin, kalan sürenin oranına göre 30–100 puan getirir. Çizer, turdaki bütün tahmincilerin puan ortalamasını alır.
-- **Parti sıralaması** Her oyun bir turda 0–100 puan verir. Tur puanları toplanır. Son turdan sonra parti sıralaması açılır ve eşit puanlı oyuncular aynı sırayı paylaşır.
+- **Tur geçişi** Sonuç ekranında oyuncular sıradaki oyuna oy verir ve **Sonraki tur** düğmesine basar. Bağlı tur oyuncularının tamamı onay verince hemen ilerlenir. Altı saniye dolduğunda mevcut oylarla otomatik ilerlenir. Son turda aynı akış sıralamayı açar.
+- **Parti sıralaması** Her oyunun taban puanı 0–100 arasındadır. Peş peşe puan alınan turlarda ikinci tur +10, üçüncü tur +20, sonraki turlar +30 seri puanı getirir. Sıfır taban puan seriyi keser. Tur sayısı belirli partilerde final turunun taban puanına %50 eklenir. Eşit toplam puanlı oyuncular aynı sırayı paylaşır.
 
 ## GitHub Pages
 

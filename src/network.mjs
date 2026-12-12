@@ -1,7 +1,7 @@
 import { PEER_OPTIONS } from './config.mjs';
-import { PartyGame } from './game.mjs';
+import { PartyGame } from './game.mjs?v=4';
 
-const VERSION = 3;
+const VERSION = 4;
 const CODE_LETTERS = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
 
 export function randomId() {
@@ -82,9 +82,6 @@ export class HostRoom {
         return;
       }
       this.game = new PartyGame(code, this.settings);
-      this.timer = setInterval(() => {
-        if (this.game.tick()) this.publish();
-      }, 100);
       this.onReady(this.game);
       this.publish();
     });
@@ -163,6 +160,10 @@ export class HostRoom {
         if (outcome.ok) this.publish();
       } else if (message.type === 'ready') {
         if (this.game.setReady(member.id, message.ready)) this.publish();
+      } else if (message.type === 'vote') {
+        if (this.game.vote(member.id, message.roundId, message.choice)) this.publish();
+      } else if (message.type === 'next-ready') {
+        if (this.game.markNext(member.id, message.roundId)) this.publish();
       } else if (message.type === 'nickname') {
         const name = validNickname(message.name);
         if (name && this.game.changeName(member.id, name)) this.publish();
@@ -199,7 +200,10 @@ export class HostRoom {
 
   publish() {
     if (this.stopped || !this.game) return;
+    clearTimeout(this.timer);
     const now = Date.now();
+    this.game.tick(now);
+    if (this.game.deadline) this.timer = setTimeout(() => this.publish(), Math.max(0, this.game.deadline - Date.now()));
     this.onState(this.game.snapshot(null, now));
     for (const member of this.members.values()) {
       if (member.connection?.open) send(member.connection, 'state', { state: this.game.snapshot(member.id, now) });
@@ -215,7 +219,7 @@ export class HostRoom {
     this.stopped = true;
     clearTimeout(this.openTimeout);
     clearTimeout(this.reconnectTimer);
-    clearInterval(this.timer);
+    clearTimeout(this.timer);
     for (const connection of this.connections) send(connection, 'ended');
     const peer = this.peer;
     if (peer) setTimeout(() => peer.destroy(), this.connections.size ? 160 : 0);

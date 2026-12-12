@@ -1,13 +1,14 @@
-import { SYMBOLS } from './catalog.mjs';
+import { SYMBOLS } from './catalog.mjs?v=4';
+import { answerReceipt, ballotLine, ballotMarkup, nextButtonLabel, personalScore, resultControls, roundChip, roundClock } from './arena.mjs';
 import { bindDrawing, drawingCanvas, paintInk } from './drawing.mjs';
-import { chatLine, chatLog, finishSummary, quizOptions, seconds, topicPicker } from './live-ui.mjs';
-import { GuestRoom, HostRoom, cleanCode, randomId } from './network.mjs';
+import { chatLine, chatLog, finishSummary, quizOptions } from './live-ui.mjs?v=4';
+import { GuestRoom, HostRoom, cleanCode, randomId } from './network.mjs?v=4';
 import { QUIZ_TOPICS } from './quiz.mjs';
 import { CHAT_LIMIT } from './rounds.mjs';
-import { ROOM_FEE, creditBounds, gamePool, minPlayers, roomSettings } from './settings.mjs';
-import { creditResult, describePool, formatNumber, roundLabel, selectionProblem, setupPage, setupSelections, setupSummary, stakeHint } from './setup.mjs';
+import { ROOM_FEE, creditBounds, gamePool, minPlayers, roomSettings } from './settings.mjs?v=4';
+import { creditResult, describePool, formatNumber, roundLabel, selectionProblem, setupPage, setupSelections, setupSummary, stakeHint } from './setup.mjs?v=4';
 import { setTheme, themeMenu } from './theme.mjs';
-import { brand, esc, gameById, gameCards, gameIcon, home, icon, leaderboard, letters, outcome, pattern, resultRows, symbolButtons } from './ui.mjs';
+import { brand, esc, gameById, gameCards, gameIcon, home, icon, leaderboard, letters, outcome, pattern, resultRows, symbolButtons } from './ui.mjs?v=4';
 
 const main = document.querySelector('#main');
 const header = document.querySelector('#header');
@@ -40,7 +41,6 @@ let nextNumber = 1;
 let roundAt = 0;
 let countAt = null;
 let clearDrawing;
-let quizTopic = 'random';
 let sentGuess;
 let pending = false;
 let pendingTimer;
@@ -190,7 +190,6 @@ function openRoom(form) {
   if (openingRoom || host || guest) return;
   if (selectionProblem(settings) || !form.reportValidity()) return;
   openingRoom = true;
-  quizTopic = 'random';
   const button = document.querySelector('#create-room');
   form.inert = true;
   button.disabled = true;
@@ -220,7 +219,10 @@ function openRoom(form) {
       setState(snapshot);
       if (changed || page !== 'host') renderHeader();
       renderHost();
-      if (changed) document.querySelector('#room-heading')?.focus({ preventScroll: true });
+      if (changed) {
+        window.scrollTo(0, 0);
+        document.querySelector('#room-heading')?.focus({ preventScroll: true });
+      }
     },
     onSignal: online => {
       if (host !== room || !state || hostSignal === online) return;
@@ -287,6 +289,7 @@ function connectToRoom(code, name, direct = false) {
       if (guest !== room || state?.roundId !== message.roundId) return;
       clearTimeout(pendingTimer);
       pending = false;
+      main.querySelector('.answer-pending')?.classList.remove('answer-pending');
       if (state.game === 'draw') {
         const field = document.querySelector('#drawing-guess');
         if (message.ok && field && field.value === sentGuess) field.value = '';
@@ -343,7 +346,8 @@ function lobby() {
         <dl class="summary-list"><div><dt>Tur sayısı</dt><dd>${unlimited ? 'Sınırsız' : state.total}</dd></div>
           <div><dt>Oyunlar</dt><dd>${esc(describePool(state.settings, pool))}</dd></div>
           <div><dt>Giriş</dt><dd>${credits ? `${formatNumber(stake)} kredi` : 'Ücretsiz'}</dd></div></dl>
-        ${mode === 'manual' ? `<ol class="queue-list">${pool.map(game => `<li>${gameIcon(game)} <strong>${game.name}</strong></li>`).join('')}</ol>` : ''}
+        ${mode === 'manual' ? `<ul class="queue-list">${pool.map(game => `<li>${gameIcon(game)} <strong>${game.name}</strong></li>`).join('')}</ul>` : ''}
+        <p class="form-hint">Oyunları masa oylar. Peş peşe puan alanlar seri bonusu kazanır.${unlimited ? '' : ' Finalde taban puan %50 artar.'}</p>
         ${credits ? `<p class="credit-summary">${ready.length}/${players.length} oyuncu hazır. Hazır olanların toplamı <strong>${formatNumber(ready.length * stake)} kredi</strong>. Oda kasası <strong>${formatNumber(state.roomBank)} kredi</strong>.</p>` : ''}
         <button class="button primary" data-action="start" ${!enough || credits && ready.length !== players.length ? 'disabled' : ''}>Partiyi başlat</button>
         <p class="form-hint" aria-live="polite">${!enough ? `Parti için en az ${minimum} oyuncu gerekir.` : credits && ready.length !== players.length ? 'Bütün oyuncular giriş tutarını telefonundan onaylamalı.' : 'Masa hazır.'}</p>
@@ -410,16 +414,13 @@ function drawQr() {
   }
 }
 
-function timerMarkup() {
-  return state.remaining === null ? '' : `<span class="timer">${icon('clock', 19)} <span data-timer>${Math.ceil(state.remaining / 1000)} sn</span></span>`;
-}
-
 function roundPrompt() {
   return state.game === 'impostor' && state.stage === 'compose' ? 'Anlatıcı cümlelerini yazıyor' : state.round.prompt;
 }
 
 function roundIdentity(game) {
-  return `<span class="round-game">${gameIcon(game)}<span>${game.name}<small>${roundLabel(state)}${state.round.topic ? ` · ${esc(state.round.topic)}` : ''}</small></span></span>`;
+  const badge = game ? gameIcon(game) : `<span class="game-icon tone-mint">${icon('tiles')}</span>`;
+  return `<span class="round-game">${badge}<span>${game?.name || 'Oyun oylaması'}<small>${roundLabel(state)}${state.round?.topic ? ` · ${esc(state.round.topic)}` : ''}</small></span></span>`;
 }
 
 function hostGame() {
@@ -431,13 +432,15 @@ function hostGame() {
     ${creditResult(state.settlement)}
     <button class="button primary" data-action="lobby">Oyun odasına dön</button>
   </div>`;
-  const lead = state.players.find(player => player.id === state.round.lead);
+  const lead = state.players.find(player => player.id === state.round?.lead);
+  const voting = state.stage === 'game-vote' || state.stage === 'quiz-topic';
   return `<div class="host-game-layout">
-    <section class="host-board">
-      <div class="round-top">${roundIdentity(game)}${timerMarkup()}</div>
-      <h1 id="room-heading" tabindex="-1">${state.stage === 'result' ? 'Tur sonucu' : esc(roundPrompt())}</h1>
-      ${state.stage === 'quiz-topic' ? topicPicker(quizTopic) : state.stage === 'result' ? `${state.game === 'quiz' ? quizOptions(state.round.options, false, state.result.correct) : outcome(state)}${state.game === 'draw' ? drawingCanvas() : ''}${resultRows(state)}
-        <button class="button primary" data-action="next">${state.number === state.total ? 'Parti sıralamasını göster' : 'Sonraki tur'}</button>` : `
+    <section class="host-board arena-board" data-stage="${state.stage}">
+      <div class="round-top">${roundIdentity(game)}${roundClock(state)}</div>
+      ${roundChip(state)}
+      <h1 id="room-heading" tabindex="-1">${state.stage === 'result' ? 'Tur sonucu' : state.stage === 'game-vote' ? 'İlk oyunu masa seçiyor' : voting ? 'Masa konuyu seçiyor' : esc(roundPrompt())}</h1>
+      ${voting ? `${ballotMarkup(state)}<p class="ballot-status" data-ballot-line>${ballotLine(state)}</p>` : state.stage === 'result' ? `${state.game === 'quiz' ? quizOptions(state.round.options, false, state.result.correct) : outcome(state)}
+        ${resultControls(state)}${resultRows(state)}${state.game === 'draw' ? drawingCanvas() : ''}` : `
         ${state.game === 'quiz' ? quizOptions(state.round.options) : state.round.options?.length ? `<div class="host-options">${state.round.options.map(option => `<span>${esc(option)}</span>`).join('')}</div>` : ''}
         ${state.round.letters ? letters(state.round.letters) : ''}
         ${state.round.pattern ? pattern(state.round.pattern) : ''}
@@ -447,7 +450,7 @@ function hostGame() {
         ${state.game === 'reaction' && state.stage === 'answer' ? '<span class="go-indicator">Hemen dokun</span>' : ''}
         ${state.stage === 'answer' ? '<p class="progress-text" data-progress></p>' : ''}`}
     </section>
-    <aside class="game-sidebar roster-card">${state.game === 'draw' ? chatLog(state.round.chat) : ''}<h2>${state.stage === 'result' && state.number === state.total ? 'Parti sıralaması' : 'Parti puanı'}</h2>${leaderboard(state.players.filter(player => player.inMatch), true)}
+    <aside class="game-sidebar roster-card arena-race">${state.game === 'draw' ? chatLog(state.round.chat) : ''}<h2>${state.stage === 'result' && state.finalRound ? 'Parti sıralaması' : 'Parti puanı'}</h2>${leaderboard(state.players.filter(player => player.inMatch), true)}
       ${state.settings.credits ? `<p class="credit-summary">Havuz <strong>${formatNumber(state.pot)} kredi</strong></p>` : ''}
       <button class="button subtle" data-action="stop-game">Partiyi bitir</button>
     </aside>
@@ -456,7 +459,8 @@ function hostGame() {
 
 function renderPlayer() {
   const key = `${state.stage}:${state.roundId}:${state.self?.answered}:${state.self?.word}:${reconnecting}`;
-  if (previousView === key && !['lobby', 'finished', 'result'].includes(state.stage)) {
+  if (previousView === key && !['lobby', 'finished'].includes(state.stage)) {
+    syncBallot();
     updateTimer();
     return;
   }
@@ -466,15 +470,17 @@ function renderPlayer() {
   const readyFocused = document.activeElement?.dataset.action === 'credit-ready' && state.stage === 'lobby';
   previousView = key;
   const content = reconnecting ? `<h1 id="player-heading" tabindex="-1">Yeniden bağlanılıyor</h1><p class="intro">Bağlantı kurulunca masaya döneceksin.</p>` : playerContent();
-  main.innerHTML = `<div class="site-shell controller"><section class="controller-panel">${content}</section></div>`;
+  main.innerHTML = `<div class="site-shell controller"><section class="controller-panel arena-board" data-stage="${state.stage}">${content}</section></div>`;
   installDrawing();
   scrollChat();
   if (wordFocused && !reconnecting) document.querySelector('#word-answer')?.focus({ preventScroll: true });
   else if (nicknameFocused && !reconnecting) document.querySelector('#player-nickname')?.focus({ preventScroll: true });
   else if (readyFocused && !reconnecting) document.querySelector('[data-action="credit-ready"]')?.focus({ preventScroll: true });
   else if (oldKey && oldKey.split(':').slice(0, 2).join(':') !== key.split(':').slice(0, 2).join(':')) {
+    window.scrollTo(0, 0);
     document.querySelector('#player-heading')?.focus({ preventScroll: true });
   }
+  else if (oldKey && state.stage === 'answer' && state.self.answered && state.game !== 'draw') document.querySelector('#player-heading')?.focus({ preventScroll: true });
   updateTimer();
 }
 
@@ -494,7 +500,7 @@ function playerContent() {
   if (state.stage === 'finished') return `<span class="game-icon tone-mint">${icon('award')}</span><h1 id="player-heading" tabindex="-1">Parti sıralaması</h1>
     ${finishSummary(state)}${leaderboard(state.players.filter(player => player.inMatch), true)}${creditResult(state.settlement)}
     ${state.settings.credits ? `<p class="form-hint">Bakiyen <strong>${formatNumber(state.self.balance)} kredi</strong></p>` : ''}<p class="form-hint">Moderatörün oyun odasına dönmesi bekleniyor.</p>`;
-  const roundTop = `<div class="round-top">${roundIdentity(game)}${timerMarkup()}</div>`;
+  const roundTop = `<div class="round-top">${roundIdentity(game)}${roundClock(state)}</div>${roundChip(state)}`;
   return `${roundTop}${playerRound()}<p class="form-status" id="answer-status" role="status"></p>`;
 }
 
@@ -502,14 +508,11 @@ function playerRound() {
   const { self, round, stage, game, result } = state;
   if (stage === 'result') {
     const own = result.rows.find(row => row.id === self.id);
-    const total = state.players.find(player => player.id === self.id)?.gameScore;
-    return `<h1 id="player-heading" tabindex="-1">Tur sonucu</h1>${outcome(state)}
-      ${own ? `<div class="own-score"><strong>+${own.points}</strong> puan${own.early ? '<p>Bu turda erken dokundun.</p>' : own.points && ['quiz', 'draw'].includes(game) && own.ms !== undefined ? `<p>${seconds(own.ms)} içinde doğru cevap.</p>` : ''}</div>` : ''}
-      ${total === undefined ? '' : `<p class="form-hint">Parti toplamın <strong>${total} puan</strong>.</p>`}
-      ${state.number === state.total ? `<section class="player-roster"><h2>Parti sıralaması</h2>${leaderboard(state.players.filter(player => player.inMatch), true)}</section>` : ''}
-      <p class="form-hint">Moderatör devam ettiğinde ekranın değişecek.</p>`;
+    return `<h1 id="player-heading" tabindex="-1">Tur sonucu</h1>${personalScore(state, own)}
+      ${resultControls(state, true)}${outcome(state)}`;
   }
-  if (stage === 'quiz-topic') return '<h1 id="player-heading" tabindex="-1">Konu seçiliyor</h1><p class="intro">Moderatör konuyu seçince soru telefonunda açılacak.</p>';
+  if (stage === 'game-vote' || stage === 'quiz-topic') return `<h1 id="player-heading" tabindex="-1">${stage === 'game-vote' ? 'Hangi oyunla açıyoruz?' : 'Sorunun konusunu seç'}</h1>
+    ${ballotMarkup(state, self.eligible)}<p class="ballot-status" data-ballot-line>${ballotLine(state)}</p>`;
   if (!self.eligible) {
     const next = state.settings.credits && !state.players.find(player => player.id === self.id)?.inMatch ? 'partide' : 'turda';
     return `<h1 id="player-heading" tabindex="-1">Sonraki ${next} oynayabilirsin</h1><p class="intro">Bu tur için ortak ekranı takip edebilirsin.</p>`;
@@ -517,8 +520,7 @@ function playerRound() {
   if (stage === 'compose') return round.lead === self.id ? composeForm() : `<h1 id="player-heading" tabindex="-1">Anlatıcı cümlelerini yazıyor</h1>
     <p class="intro">${esc(state.players.find(player => player.id === round.lead)?.name)} birazdan üç cümle paylaşacak.</p>`;
   if (game === 'draw') return drawingRound();
-  if (self.answered && game !== 'word') return `<h1 id="player-heading" tabindex="-1">${self.early ? 'Biraz erken!' : 'Cevabın alındı'}</h1>
-    <p class="intro">${self.early ? 'Yeşil işaretten önce dokundun. Sonraki turda tekrar deneyebilirsin.' : 'Tur sonucu birazdan ekranda.'}</p>`;
+  if (self.answered && game !== 'word') return answerReceipt(state);
   if (round.lead === self.id) return '<h1 id="player-heading" tabindex="-1">Masa tahmin yapıyor</h1><p class="intro">Oyuncular yalanını bulmaya çalışıyor.</p>';
 
   const heading = `<h1 id="player-heading" tabindex="-1">${esc(round.prompt)}</h1>`;
@@ -634,11 +636,33 @@ function composeForm() {
 
 function updateTimer() {
   const timer = main.querySelector('[data-timer]');
-  if (timer && state?.remaining !== null) timer.textContent = `${Math.max(0, Math.ceil((state.remaining - (performance.now() - receivedAt)) / 1000))} sn`;
+  if (timer && state?.remaining !== null) {
+    const remaining = Math.max(0, state.remaining - (performance.now() - receivedAt));
+    const label = `${Math.ceil(remaining / 1000)} sn`;
+    if (timer.textContent !== label) timer.textContent = label;
+    main.querySelector('[data-clock-fill]')?.style.setProperty('--time-left', remaining / state.duration);
+  }
   const progress = main.querySelector('[data-progress]');
   if (progress && state?.round) progress.textContent = `${state.round.answerCount}/${state.round.answerTarget} ${state.game === 'draw' ? 'oyuncu bildi' : 'cevap alındı'}`;
   const slots = main.querySelector('#memory-slots');
   if (slots && !slots.hasChildNodes()) updateMemory();
+}
+
+function syncBallot() {
+  const ballot = state.ballot;
+  if (!ballot) return;
+  const status = main.querySelector('[data-ballot-line]');
+  if (status) status.textContent = ballotLine(state);
+  for (const counter of main.querySelectorAll('[data-vote-count]')) counter.textContent = `${ballot.counts[counter.dataset.voteCount]} oy`;
+  for (const button of main.querySelectorAll('[data-action="cast-vote"]')) {
+    button.setAttribute('aria-pressed', String(ballot.ownVote === button.dataset.value));
+    button.disabled = ballot.ownReady;
+  }
+  const next = main.querySelector('[data-action="next-ready"]');
+  if (next) {
+    next.textContent = nextButtonLabel(state);
+    next.disabled = ballot.ownReady;
+  }
 }
 
 function updateMemory() {
@@ -657,18 +681,20 @@ function answerStatus(message) {
 }
 
 function submitAnswer(answer, type = 'answer') {
-  if (!guest || !state || pending) return;
+  if (!guest || !state || pending) return false;
   if (!guest.transmit(type, { roundId: state.roundId, value: answer })) {
     answerStatus('Bağlantı yok. Yeniden bağlanınca tekrar dene.');
-    return;
+    return false;
   }
   answerStatus('Gönderiliyor…');
   if (type === 'guess') sentGuess = answer;
   pending = true;
   pendingTimer = setTimeout(() => {
     pending = false;
+    main.querySelector('.answer-pending')?.classList.remove('answer-pending');
     answerStatus('Cevap onayı gelmedi. Tekrar deneyebilirsin.');
   }, 5000);
+  return true;
 }
 
 async function copyLink() {
@@ -765,15 +791,11 @@ document.addEventListener('click', event => {
       updateSetup({ groups: settings.groups.includes(value) ? settings.groups.filter(type => type !== value) : [...settings.groups, value] }, true);
       break;
     case 'start':
-      quizTopic = 'random';
       if (host.game.start()) host.publish();
       break;
-    case 'quiz-topic':
-      quizTopic = value;
-      for (const item of main.querySelectorAll('[data-action="quiz-topic"]')) item.setAttribute('aria-pressed', String(item === target));
-      break;
-    case 'quiz-start':
-      if (host.game.startQuiz(quizTopic)) host.publish();
+    case 'cast-vote':
+      if (!guest.transmit('vote', { roundId: state.roundId, choice: value })) notify('Oy gönderilemedi. Bağlantını kontrol et.');
+      else for (const item of main.querySelectorAll('[data-action="cast-vote"]')) item.setAttribute('aria-pressed', String(item === target));
       break;
     case 'credit-ready':
       if (!guest.transmit('ready', { ready: !state.self.ready })) notify('Bağlantı yok. Yeniden bağlanınca tekrar dene.');
@@ -784,8 +806,9 @@ document.addEventListener('click', event => {
       document.querySelector('#player-nickname')?.focus();
       document.querySelector('#player-nickname')?.select();
       break;
-    case 'next':
-      if (host.game.next()) host.publish();
+    case 'next-ready':
+      if (!guest.transmit('next-ready', { roundId: state.roundId })) notify('Hazır durumu gönderilemedi. Bağlantını kontrol et.');
+      else { target.disabled = true; target.textContent = 'Onaylanıyor…'; }
       break;
     case 'stop-game':
       if (window.confirm('Partiyi bitirip tamamlanan turların sıralamasını görmek istiyor musun?')) {
@@ -796,7 +819,9 @@ document.addEventListener('click', event => {
     case 'lobby': host.game.lobby(); host.publish(); break;
     case 'copy-link': void copyLink(); break;
     case 'leave': leaveRoom(); break;
-    case 'answer': submitAnswer(Number(value)); break;
+    case 'answer':
+      if (submitAnswer(Number(value))) target.classList.add('answer-pending');
+      break;
     case 'react': submitAnswer(state.stage === 'cue' ? 'early' : Math.round(performance.now() - roundAt)); break;
     case 'clear-ink': clearDrawing?.(); break;
     case 'odd': submitAnswer({ index: Number(value), time: Math.round(performance.now() - roundAt) }); break;

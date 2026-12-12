@@ -1,6 +1,13 @@
 import { QUIZ_TOPICS } from './quiz.mjs';
 import { ANSWER_TIME, CHAT_LIMIT, DECKS, matchesDrawing, normalize, roundFrom, roundScoring, shuffle, timedPoints, validateAnswer } from './rounds.mjs';
-import { ROOM_FEE, STARTING_CREDITS, gamePool, minPlayers, roomSettings } from './settings.mjs';
+import { ROOM_FEE, STARTING_CREDITS, gamePool, minPlayers, roomSettings } from './settings.mjs?v=4';
+
+export const PICK_TIME = 6000;
+const QUIZ_CHOICES = ['random', ...QUIZ_TOPICS.map(topic => topic.id)];
+
+function placements(players) {
+  return new Map(players.map(player => [player.id, 1 + players.filter(other => other.gameScore > player.gameScore).length]));
+}
 
 export class PartyGame {
   constructor(code, settings) {
@@ -19,7 +26,7 @@ export class PartyGame {
       existing.online = true;
       return;
     }
-    this.players.set(id, { id, name, online: true, score: 0, gameScore: 0, balance: STARTING_CREDITS, ready: false });
+    this.players.set(id, { id, name, online: true, score: 0, gameScore: 0, streak: 0, balance: STARTING_CREDITS, ready: false });
   }
 
   canJoin(id) {
@@ -63,35 +70,109 @@ export class PartyGame {
     if (credits && !online.every(player => player.ready && player.balance >= stake)) return false;
 
     this.index = 0;
-    this.queue = [];
+    this.played = new Set();
     this.decks = new Map();
     this.quizTopics = [];
     this.lastQuizTopic = null;
     this.gameCounts = new Map();
-    this.matchPlayers = new Set();
     this.entrants = new Set(online.map(player => player.id));
+    this.matchPlayers = new Set(this.entrants);
     this.completedRounds = 0;
     this.settlement = null;
     this.pot = credits ? online.length * stake : 0;
-    for (const player of this.players.values()) player.gameScore = 0;
+    for (const player of this.players.values()) {
+      player.gameScore = 0;
+      player.streak = 0;
+    }
     if (credits) for (const player of online) player.balance -= stake;
-    this.startRound(now);
+    this.gameChoices = this.candidates(online.length);
+    if (this.gameChoices.length === 1) this.startRound(this.gameChoices[0], now);
+    else {
+      this.roundId++;
+      this.eligible = new Set(this.entrants);
+      this.votes = new Map();
+      this.readyToAdvance = new Set();
+      this.setWindow('game-vote', now, PICK_TIME);
+    }
     return true;
   }
 
-  takeGame(count) {
-    const available = gamePool(this.settings);
-    if (!available.some(game => game.min <= count)) return null;
-    let index = this.queue.findIndex(game => game.min <= count);
-    if (index < 0) {
-      this.queue = this.settings.mode === 'manual' ? available : shuffle(available);
-      index = this.queue.findIndex(game => game.min <= count);
-      if (this.settings.mode !== 'manual' && this.queue[index].id === this.game?.id) {
-        const alternate = this.queue.findIndex((game, position) => position !== index && game.min <= count);
-        if (alternate >= 0) index = alternate;
-      }
+  candidates(count) {
+    const pool = gamePool(this.settings, count);
+    let candidates = pool.filter(game => !this.played.has(game.id));
+    if (!candidates.length) {
+      this.played.clear();
+      candidates = pool.length > 1 ? pool.filter(game => game.id !== this.game?.id) : pool;
     }
-    return this.queue.splice(index, 1)[0];
+    return shuffle(candidates).slice(0, 3).map(game => game.id);
+  }
+
+  participating() {
+    return this.onlinePlayers().filter(player => !this.settings.credits || this.entrants.has(player.id));
+  }
+
+  voters() {
+    return [...this.eligible].filter(id => this.players.get(id)?.online);
+  }
+
+  choices() {
+    return this.stage === 'quiz-topic' ? QUIZ_CHOICES : this.gameChoices;
+  }
+
+  countedVotes(choices, voters) {
+    const counts = Object.fromEntries(choices.map(choice => [choice, 0]));
+    for (const id of voters) {
+      const choice = this.votes.get(id);
+      if (Object.hasOwn(counts, choice)) counts[choice]++;
+    }
+    return counts;
+  }
+
+  pickWinner(choices) {
+    const counts = this.countedVotes(choices, this.voters());
+    const most = Math.max(...Object.values(counts));
+    return shuffle(choices.filter(choice => counts[choice] === most))[0];
+  }
+
+  vote(id, roundId, choice, now = Date.now()) {
+    if (!['game-vote', 'quiz-topic', 'result'].includes(this.stage) || roundId !== this.roundId ||
+        now >= this.deadline || !this.eligible.has(id) || !this.players.get(id)?.online ||
+        this.readyToAdvance.has(id) || !this.choices().includes(choice)) return false;
+    this.votes.set(id, choice);
+    if (this.stage !== 'result' && this.voters().every(voter => this.votes.has(voter))) this.resolveVote(now);
+    return true;
+  }
+
+  markNext(id, roundId, now = Date.now()) {
+    if (this.stage !== 'result' || roundId !== this.roundId || !this.eligible.has(id) ||
+        !this.players.get(id)?.online || this.readyToAdvance.has(id) || now >= this.deadline) return false;
+    this.readyToAdvance.add(id);
+    if (this.voters().every(voter => this.readyToAdvance.has(voter))) this.next(now);
+    return true;
+  }
+
+  resolveVote(now) {
+    if (this.stage === 'quiz-topic') {
+      if (this.participating().length < this.game.min) return this.finish('Devam etmek için yeterli oyuncu kalmadı.');
+      return this.startQuiz(this.pickWinner(QUIZ_CHOICES), now);
+    }
+    return this.launchChoice(now);
+  }
+
+  launchChoice(now) {
+    const count = this.participating().length;
+    const available = gamePool(this.settings, count).map(game => game.id);
+    const choices = this.gameChoices.filter(choice => available.includes(choice));
+    const winner = this.pickWinner(choices.length ? choices : this.candidates(count));
+    if (winner === undefined) return this.finish('Devam etmek için yeterli oyuncu kalmadı.');
+    this.startRound(winner, now);
+    return true;
+  }
+
+  setWindow(stage, now, duration) {
+    this.stage = stage;
+    this.duration = duration;
+    this.deadline = now + duration;
   }
 
   drawEntry(id, entries = DECKS[id]) {
@@ -104,14 +185,11 @@ export class PartyGame {
     return deck.pop();
   }
 
-  startRound(now) {
-    const eligible = this.onlinePlayers().filter(player => !this.settings.credits || this.entrants.has(player.id));
-    const game = this.takeGame(eligible.length);
-    if (!game) {
-      this.finish('Devam etmek için yeterli oyuncu kalmadı.');
-      return;
-    }
+  startRound(gameId, now) {
+    const eligible = this.participating();
+    const game = gamePool(this.settings, eligible.length).find(candidate => candidate.id === gameId);
     this.game = game;
+    this.played.add(game.id);
     this.roundId++;
     this.eligible = new Set(eligible.map(player => player.id));
     for (const id of this.eligible) this.matchPlayers.add(id);
@@ -119,19 +197,18 @@ export class PartyGame {
     this.gameCounts.set(game.id, gameIndex + 1);
     this.round = game.id === 'quiz' ? { prompt: 'Sorunun konusunu seç' } : roundFrom(game.id, this.drawEntry(game.id), gameIndex, eligible);
     this.answers = new Map();
+    this.votes = new Map();
+    this.readyToAdvance = new Set();
     this.result = null;
     this.note = '';
     this.inkAt = -Infinity;
     this.guessAt = new Map();
     if (game.id === 'quiz') {
-      this.stage = 'quiz-topic';
-      this.deadline = null;
+      this.setWindow('quiz-topic', now, PICK_TIME);
     } else if (game.id === 'impostor') {
-      this.stage = 'compose';
-      this.deadline = now + 60000;
+      this.setWindow('compose', now, 60000);
     } else if (game.id === 'memory' || game.id === 'reaction') {
-      this.stage = 'cue';
-      this.deadline = now + (game.id === 'memory' ? 4500 : 2300 + Math.floor(Math.random() * 3900));
+      this.setWindow('cue', now, game.id === 'memory' ? 4500 : 2300 + Math.floor(Math.random() * 3900));
     } else {
       this.openAnswers(now);
     }
@@ -155,9 +232,8 @@ export class PartyGame {
   }
 
   openAnswers(now) {
-    this.stage = 'answer';
     this.answerStart = now;
-    this.deadline = now + ANSWER_TIME[this.game.id] * 1000;
+    this.setWindow('answer', now, ANSWER_TIME[this.game.id] * 1000);
     if (this.game.id === 'memory') this.round.prompt = 'Diziyi aynı sırayla gir';
     if (this.game.id === 'reaction') this.round.prompt = 'Şimdi dokun!';
   }
@@ -184,12 +260,13 @@ export class PartyGame {
       return { ok: false, error: 'Bu tur için cevap alınmıyor.' };
     }
     if (!this.deadline || now >= this.deadline) return { ok: false, error: 'Bu turun süresi doldu.' };
+    if (!['answer', 'compose', 'cue'].includes(this.stage)) return { ok: false, error: 'Bu tur için cevap alınmıyor.' };
     const game = this.game.id;
     if (this.stage === 'compose' && id === this.round.lead) return this.compose(value, now);
     if ((this.stage === 'cue' || this.stage === 'answer') && game === 'reaction' && value === 'early') {
       if (this.answers.has(id)) return { ok: false, error: 'Bu turdaki hamlen alındı.' };
       this.answers.set(id, { early: true });
-      if (this.stage === 'answer' && this.answeredCount() === this.answererIds().length) this.reveal();
+      if (this.stage === 'answer' && this.answeredCount() === this.answererIds().length) this.reveal('', now);
       return { ok: true };
     }
     if (this.stage !== 'answer' || this.round.lead === id || game === 'draw') return { ok: false, error: 'Bu tur için cevap alınmıyor.' };
@@ -201,7 +278,7 @@ export class PartyGame {
       return { ok: false, error: 'Daha uzun bir kelimen kayıtlı.' };
     }
     this.answers.set(id, { value: checked.value, ms: now - this.answerStart });
-    if (game !== 'word' && this.answeredCount() === this.answererIds().length) this.reveal();
+    if (game !== 'word' && this.answeredCount() === this.answererIds().length) this.reveal('', now);
     return { ok: true };
   }
 
@@ -223,7 +300,7 @@ export class PartyGame {
     if (this.round.chat.length > CHAT_LIMIT) this.round.chat.shift();
     if (solved) {
       this.answers.set(id, { value: this.round.secret[0], award: points, ms });
-      if (this.answeredCount() === this.answererIds().length) this.reveal();
+      if (this.answeredCount() === this.answererIds().length) this.reveal('', now);
     }
     return { ok: true, entry, solved, points };
   }
@@ -254,36 +331,63 @@ export class PartyGame {
   }
 
   tick(now = Date.now()) {
+    if (['result', 'game-vote', 'quiz-topic'].includes(this.stage)) {
+      const voters = this.voters();
+      const flags = this.stage === 'result' ? this.readyToAdvance : this.votes;
+      if (now < this.deadline && (!voters.length || !voters.every(id => flags.has(id)))) return false;
+      return this.stage === 'result' ? this.next(now) : this.resolveVote(now);
+    }
     if (!this.deadline || now < this.deadline) return false;
     if (this.stage === 'cue') this.openAnswers(now);
-    else if (this.stage === 'compose') this.reveal('Anlatıcı süre içinde cümlelerini gönderemedi.');
-    else if (this.stage === 'answer') this.reveal();
+    else if (this.stage === 'compose') this.reveal('Anlatıcı süre içinde cümlelerini gönderemedi.', now);
+    else if (this.stage === 'answer') this.reveal('', now);
     else return false;
     return true;
   }
 
-  reveal(note = '') {
+  finalRound() {
+    return !this.settings.unlimited && this.index + 1 === this.settings.rounds;
+  }
+
+  reveal(note = '', now = Date.now()) {
     const { points, result } = roundScoring(this.game.id, this.round, this.answers, this.answererIds().length);
+    const participants = [...this.matchPlayers].map(id => this.players.get(id));
+    const before = placements(participants);
+    if (!note) for (const player of participants) {
+      if (!this.eligible.has(player.id)) player.streak = 0;
+    }
     const rows = [...this.eligible].map(id => {
       const player = this.players.get(id);
       const answer = this.answers.get(id);
-      const earned = note ? 0 : Math.max(0, Math.min(100, points(id)));
+      const base = note ? 0 : Math.max(0, Math.min(100, points(id)));
+      if (!note) player.streak = base ? player.streak + 1 : 0;
+      const bonus = base ? Math.min(30, Math.max(0, player.streak - 1) * 10) : 0;
+      const finalBonus = this.finalRound() ? Math.round(base / 2) : 0;
+      const earned = base + bonus + finalBonus;
       player.score += earned;
       player.gameScore += earned;
-      return { id, name: player.name, value: answer?.value, ms: answer?.ms, early: Boolean(answer?.early), points: earned };
+      return { id, name: player.name, value: answer?.value, ms: answer?.ms, early: Boolean(answer?.early), points: earned,
+        base, bonus, finalBonus, streak: player.streak };
     }).sort((a, b) => b.points - a.points);
+    const after = placements(participants);
+    for (const row of rows) {
+      row.rank = after.get(row.id);
+      row.rankChange = before.get(row.id) - row.rank;
+    }
     this.result = { ...result, rows, note };
     if (!note) this.completedRounds++;
-    this.stage = 'result';
-    this.deadline = null;
+    this.gameChoices = this.finalRound() ? [] : this.candidates(this.participating().length);
+    this.votes = new Map();
+    this.readyToAdvance = new Set();
+    this.setWindow('result', now, PICK_TIME);
   }
 
   next(now = Date.now()) {
     if (this.stage !== 'result') return false;
-    if (!this.settings.unlimited && this.index + 1 >= this.settings.rounds) this.finish();
+    if (this.finalRound()) this.finish();
     else {
       this.index++;
-      this.startRound(now);
+      this.launchChoice(now);
     }
     return true;
   }
@@ -308,7 +412,7 @@ export class PartyGame {
   }
 
   finish(note = '') {
-    if (this.stage === 'finished' || !this.game) return false;
+    if (this.stage === 'finished' || this.stage === 'lobby') return false;
     this.settlement = this.settle();
     this.pot = 0;
     this.stage = 'finished';
@@ -335,6 +439,13 @@ export class PartyGame {
     const player = this.players.get(id);
     const ownAnswer = active ? this.answers.get(id) : null;
     const game = this.game?.id;
+    const isVote = ['game-vote', 'quiz-topic', 'result'].includes(this.stage);
+    const voters = isVote ? this.voters() : [];
+    const ballot = isVote ? {
+      choices: this.choices(), counts: this.countedVotes(this.choices(), voters), cast: voters.filter(voter => this.votes.has(voter)).length,
+      target: voters.length, ready: voters.filter(voter => this.readyToAdvance.has(voter)).length,
+      ownVote: this.votes.get(id), ownReady: this.readyToAdvance.has(id),
+    } : null;
     const round = active ? {
       prompt: this.round.prompt, options: this.round.options, topic: this.round.topic, letters: this.round.letters, unit: this.round.unit,
       lead: this.round.lead, grid: this.round.grid, target: this.round.target, ink: this.round.ink?.slice(),
@@ -345,16 +456,17 @@ export class PartyGame {
     const hideTimer = this.stage === 'cue' && game === 'reaction' || this.stage === 'answer' && game === 'timer' && id !== null;
     const showPlayer = current => current.online || current.score > 0 || current.balance !== STARTING_CREDITS || this.matchPlayers?.has(current.id);
     return {
-      stage: this.stage, code: this.code, game, number: this.game ? (this.stage === 'finished' ? this.completedRounds : this.index + 1) : 0,
+      stage: this.stage, code: this.code, game, number: this.stage === 'lobby' ? 0 : this.stage === 'finished' ? this.completedRounds : this.index + 1,
       total: this.settings.unlimited ? null : this.settings.rounds, settings: this.settings,
       pot: this.pot || 0, roomBank: this.roomBank, settlement: this.settlement, roundId: this.roundId, round, note: this.note,
       remaining: this.deadline && !hideTimer ? Math.max(0, this.deadline - now) : null,
+      duration: this.duration, ballot, finalRound: this.stage !== 'lobby' && this.stage !== 'finished' && this.finalRound(),
       players: [...this.players.values()].filter(showPlayer).map(({ id, name, online, score, gameScore, balance, ready }) => ({
         id, name, online, score, gameScore, balance: this.settings.credits ? balance : undefined,
-        ready: this.settings.credits && ready, inMatch: Boolean(game && this.matchPlayers.has(id)),
+        ready: this.settings.credits && ready, inMatch: Boolean(this.stage !== 'lobby' && this.matchPlayers?.has(id)),
       })),
       self: player ? { id, name: player.name, eligible: this.eligible?.has(id), ready: player.ready, balance: player.balance,
-        answered: Boolean(ownAnswer), early: Boolean(ownAnswer?.early), word: game === 'word' ? ownAnswer?.value : undefined,
+        answered: Boolean(ownAnswer), early: Boolean(ownAnswer?.early), answer: ownAnswer?.value, word: game === 'word' ? ownAnswer?.value : undefined,
         drawPoints: game === 'draw' ? ownAnswer?.award : undefined,
         secret: this.stage === 'answer' && game === 'draw' && this.round.lead === id ? this.round.secret[0] : undefined } : null,
       result: this.stage === 'result' ? this.result : null,

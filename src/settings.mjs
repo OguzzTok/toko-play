@@ -37,5 +37,5 @@ export function gamePool(settings, players = settings.capacity) {
 export function minPlayers(settings) {
   const pool = gamePool(settings);
   const requirements = pool.map(game => game.min);
-  return settings.mode === 'manual' ? Math.max(2, ...requirements) : Math.min(Infinity, ...requirements);
+  return Math.min(Infinity, ...requirements);
 }

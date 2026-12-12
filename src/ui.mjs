@@ -1,4 +1,4 @@
-import { GAMES, GROUPS, SYMBOLS } from './catalog.mjs';
+import { GAMES, GROUPS, SYMBOLS } from './catalog.mjs?v=4';
 import { gameMark } from './logos.mjs';
 
 const ICONS = {
@@ -84,8 +84,8 @@ export function home(group) {
   return `<div class="site-shell home">
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <h1 id="hero-title">Bir masa.<br><span>Bir sürü oyun.</span></h1>
-        <p>Bilgisayardan odayı aç, arkadaşların QR kodla katılsın. <br class="desktop-break">Herkes kendi telefonuyla oynasın.</p>
+        <h1 id="hero-title">Masa hazır.<br><span>Sıra sizde.</span></h1>
+        <p>Bilgisayardan odayı aç, arkadaşların QR kodla katılsın. <br class="desktop-break">Oyunu birlikte seçin, puan için yarışın.</p>
         <div class="hero-actions">
           <button class="button primary" data-action="open-room">${icon('plus', 19)} Oda kur</button>
           <button class="button secondary" data-action="join-page">${icon('phone', 18)} Odaya katıl</button>
@@ -105,7 +105,7 @@ export function home(group) {
       <ol>
         <li>${icon('monitor')}<div><strong>Odayı aç</strong><p>Bilgisayar veya tablet ortak ekran olsun.</p></div></li>
         <li>${icon('qr')}<div><strong>Arkadaşların katılsın</strong><p>Telefon kamerasıyla QR kodu okut ya da oda kodunu gir.</p></div></li>
-        <li>${icon('tiles')}<div><strong>Partiyi başlat</strong><p>Her turda sıradaki mini oyun açılır. Herkes kendi telefonuyla oynar.</p></div></li>
+        <li>${icon('tiles')}<div><strong>Oyunu birlikte seçin</strong><p>Telefonlardan oy verin. Sonuç ekranında herkes hazır olunca sıradaki tur başlar.</p></div></li>
       </ol>
     </section>
     <footer class="site-footer"><span>TOKO PLAY</span><a href="#main">Yukarı dön</a></footer>
@@ -169,11 +169,12 @@ export function resultRows(state) {
     else if (['reaction', 'run', 'timer'].includes(state.game)) answer = `${row.value} ms`;
     else if (state.game === 'odd') answer = row.value.index === state.result.correct ? `${row.value.time} ms` : 'Farklı simgeyi bulamadı';
     else if (state.game === 'sum') answer = row.value.map(index => state.round.grid[index]).join(' + ');
-    else if (state.game === 'sort') answer = `${row.points / 25} öğe doğru yerde`;
+    else if (state.game === 'sort') answer = `${row.base / 25} öğe doğru yerde`;
     else if (state.game === 'closest') answer = new Intl.NumberFormat('tr-TR').format(row.value);
     else if (state.game === 'draw') answer = `${new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 1 }).format(row.ms / 1000)} sn içinde bildi`;
     else if (state.game === 'word') answer = row.value;
     else answer = state.round.options[row.value];
-    return `<li><span class="person-name">${esc(row.name)} <small>${esc(answer)}</small></span><strong>+${row.points}</strong></li>`;
+    const bonus = [row.bonus ? `+${row.bonus} seri` : '', row.finalBonus ? `+${row.finalBonus} final` : ''].filter(Boolean).join(' · ');
+    return `<li><span class="person-name">${esc(row.name)} <small>${esc(answer)}</small></span><span class="row-gain"><strong>+${row.points}</strong>${bonus ? `<small>${bonus}</small>` : ''}</span></li>`;
   }).join('')}</ul>`;
 }

@@ -1,6 +1,6 @@
-import { GAMES, GROUPS } from './catalog.mjs';
-import { MAX_PLAYERS, MAX_ROUNDS, ROOM_FEE, STARTING_CREDITS, creditBounds, gamePool, minPlayers } from './settings.mjs';
-import { esc, gameIcon, icon } from './ui.mjs';
+import { GAMES, GROUPS } from './catalog.mjs?v=4';
+import { MAX_PLAYERS, MAX_ROUNDS, ROOM_FEE, STARTING_CREDITS, creditBounds, gamePool, minPlayers } from './settings.mjs?v=4';
+import { esc, gameIcon, icon } from './ui.mjs?v=4';
 
 export const MODES = { manual: 'Elle seç', category: 'Kategori seç', random: 'Rastgele' };
 export const formatNumber = value => new Intl.NumberFormat('tr-TR').format(value);
@@ -11,16 +11,13 @@ export function roundLabel(state) {
 
 export function selectionProblem(settings) {
   if (!gamePool(settings).length) return settings.mode === 'manual' ? 'En az bir oyun seç.' : 'En az bir kategori seç.';
-  if (!settings.unlimited && settings.mode === 'manual' && settings.games.length > settings.rounds) {
-    return `Seçtiğin oyunlar için tur sayısını en az ${settings.games.length} yap.`;
-  }
   return '';
 }
 
 export function describePool(settings, pool) {
-  if (settings.mode === 'manual') return `${pool.length} oyun · Seçim sırasıyla`;
+  if (settings.mode === 'manual') return `${pool.length} oyun · Oyuncu oylaması`;
   if (settings.mode === 'category') return settings.groups.join(', ') || 'Kategori seçilecek';
-  return `${pool.length} oyun arasından rastgele`;
+  return `${pool.length} oyun · Oyuncu oylaması`;
 }
 
 export function setupPage(settings, busy) {
@@ -49,7 +46,7 @@ export function setupPage(settings, busy) {
           </div>
         </section>
         <section class="setup-panel" aria-labelledby="room-games">
-          <h2 id="room-games">Oyun seçimi</h2>
+          <h2 id="room-games">Oyun havuzu</h2>
           <fieldset class="selection-method"><legend class="sr-only">Oyun seçim yöntemi</legend>${Object.entries(MODES).map(([mode, title]) => `<label><input type="radio" name="room-mode" value="${mode}" ${settings.mode === mode ? 'checked' : ''}><span>${title}</span></label>`).join('')}</fieldset>
           <div id="setup-selections">${setupSelections(settings)}</div>
         </section>
@@ -63,14 +60,14 @@ export function setupPage(settings, busy) {
 }
 
 export function setupSelections(settings) {
-  if (settings.mode === 'random') return `<p class="selection-hint">Her tur için uygun oyunlardan biri seçilir. Havuz tamamlanana kadar aynı oyun yeniden gelmez.</p>`;
-  if (settings.mode === 'category') return `<p class="selection-hint">Bir veya daha fazla kategori seç. Oyunlar bu kategorilerden karıştırılır.</p>
+  if (settings.mode === 'random') return `<p class="selection-hint">Her turda kutudan en fazla üç aday çıkar. Hangisini oynayacağınıza masadaki oylar karar verir.</p>`;
+  if (settings.mode === 'category') return `<p class="selection-hint">Bir veya daha fazla kategori seç. Oyuncular bu kategorilerden çıkan adaylara oy verir.</p>
     <div class="category-choices" role="group" aria-label="Kategoriler">${GROUPS.slice(1).map(group => `<button type="button" data-action="pick-group" data-value="${esc(group)}" aria-pressed="${settings.groups.includes(group)}">${group}</button>`).join('')}</div>`;
-  return `<p class="selection-hint">Oyunlara oynamak istediğin sırayla dokun. Tur sayısı daha fazlaysa liste başa döner.</p>
+  return `<p class="selection-hint">Masada oylanabilecek oyunları seç.</p>
     <div class="lobby-games setup-games" role="group" aria-label="Oyunlar">${GAMES.map(game => {
-      const order = settings.games.indexOf(game.id) + 1;
-      return `<button type="button" class="lobby-game" data-action="pick-game" data-game="${game.id}" aria-pressed="${Boolean(order)}" ${game.min > settings.capacity ? 'disabled' : ''}>${gameIcon(game)}
-        <span><strong>${game.name}</strong><small>En az ${game.min} kişi</small></span>${order ? `<span class="selection-order" aria-label="${order}. oyun">${order}</span>` : ''}</button>`;
+      const selected = settings.games.includes(game.id);
+      return `<button type="button" class="lobby-game" data-action="pick-game" data-game="${game.id}" aria-pressed="${selected}" ${game.min > settings.capacity ? 'disabled' : ''}>${gameIcon(game)}
+        <span><strong>${game.name}</strong><small>En az ${game.min} kişi</small></span>${selected ? `<span class="selection-order">${icon('check', 14)}</span>` : ''}</button>`;
     }).join('')}</div>`;
 }
 
