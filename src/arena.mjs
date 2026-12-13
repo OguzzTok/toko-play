@@ -1,5 +1,5 @@
 import { QUIZ_TOPICS } from './quiz.mjs';
-import { esc, gameById, gameIcon, icon } from './ui.mjs?v=5';
+import { esc, gameById, gameIcon, icon } from './ui.mjs?v=6';
 
 const TOPIC_NAMES = { random: 'Rastgele', ...Object.fromEntries(QUIZ_TOPICS.map(topic => [topic.id, topic.name])) };
 
@@ -59,18 +59,17 @@ function submittedValue(state) {
   const { game, self, round } = state;
   if (Number.isInteger(self.answer) && round.options?.[self.answer]) return round.options[self.answer];
   if (game === 'closest') return `${new Intl.NumberFormat('tr-TR').format(self.answer)} ${round.unit}`;
-  if (['reaction', 'run', 'timer', 'maze'].includes(game)) return `${self.answer} ms`;
+  if (['run', 'timer', 'maze'].includes(game)) return `${self.answer} ms`;
   if (game === 'sort') return self.answer.map(index => round.options[index]).join(' → ');
   if (game === 'sum') return self.answer.map(index => round.grid[index]).join(' + ');
   return '';
 }
 
 export function answerReceipt(state) {
-  const title = state.self.early ? 'Biraz erken!' : 'Cevabın alındı';
-  const submitted = state.self.early ? '' : submittedValue(state);
-  return `<h1 id="player-heading" tabindex="-1">${title}</h1><div class="answer-receipt ${state.self.early ? 'is-early' : ''}" role="status">
-    <span class="receipt-mark">${icon(state.self.early ? 'clock' : 'check', 23)}</span><div><strong>${submitted ? esc(submitted) : state.self.early ? 'Yeşil işaretten önce dokundun' : 'Hamlen kaydedildi'}</strong>
-    <small>${state.self.early ? 'Tur sonucu birazdan açılacak.' : 'Seçimin kilitlendi. Sonuç tur bitince açılacak.'}</small></div></div>`;
+  const submitted = submittedValue(state);
+  return `<h1 id="player-heading" tabindex="-1">Cevabın alındı</h1><div class="answer-receipt" role="status">
+    <span class="receipt-mark">${icon('check', 23)}</span><div><strong>${submitted ? esc(submitted) : 'Hamlen kaydedildi'}</strong>
+    <small>Seçimin kilitlendi. Sonuç tur bitince açılacak.</small></div></div>`;
 }
 
 export function personalScore(state, row) {
@@ -81,7 +80,7 @@ export function personalScore(state, row) {
   const gap = best - own.gameScore;
   const lead = matchScores.filter(score => score === best).length > 1 ? 'Liderliği paylaşıyorsun' : 'Liderlik sende';
   const move = row.rankChange > 0 ? `${row.rankChange} sıra yükseldin` : row.rankChange < 0 ? `${-row.rankChange} sıra geriledin` : `${row.rank}. sıra`;
-  const title = row.early ? 'Erken dokundun' : row.points ? (['quiz', 'draw', 'taboo', 'memory', 'impostor'].includes(state.game) && row.value !== undefined ? 'Doğru bildin' : 'Puan kazandın') : 'Bu tur puan yok';
+  const title = row.points ? (['quiz', 'draw', 'taboo', 'memory', 'impostor'].includes(state.game) && row.value !== undefined ? 'Doğru bildin' : 'Puan kazandın') : 'Bu tur puan yok';
   return `<div class="score-receipt ${row.points ? 'score-hit' : ''}">
     <div class="score-main"><strong class="score-gain">+${row.points}</strong><span><b>${title}</b><small>${row.base} taban${row.bonus ? ` · +${row.bonus} seri` : ''}${row.finalBonus ? ` · +${row.finalBonus} final` : ''}</small></span></div>
     <div class="score-context"><span>${move}</span><span>${own.gameScore} toplam</span>${gap ? `<span>Lidere ${gap} puan</span>` : own.gameScore ? `<span>${lead}</span>` : ''}</div>

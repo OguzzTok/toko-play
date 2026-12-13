@@ -1,4 +1,4 @@
-import { icon } from './ui.mjs?v=5';
+import { icon } from './ui.mjs?v=6';
 
 const systemTheme = matchMedia('(prefers-color-scheme: dark)');
 const choices = [['system', 'Sistem', 'monitor'], ['light', 'Açık', 'sun'], ['dark', 'Koyu', 'moon']];

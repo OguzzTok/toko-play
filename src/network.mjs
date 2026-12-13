@@ -1,7 +1,7 @@
 import { PEER_OPTIONS } from './config.mjs';
-import { PartyGame } from './game.mjs?v=5';
+import { PartyGame } from './game.mjs?v=6';
 
-const VERSION = 5;
+const VERSION = 6;
 const CODE_LETTERS = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
 
 export function randomId() {

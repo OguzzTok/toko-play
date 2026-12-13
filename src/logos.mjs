@@ -1,5 +1,8 @@
 // Original marks for the game catalog. The silhouettes hold up on the shared screen and on phones.
 const MARKS = {
+  signal: `<path class="logo-paper" d="M11 23h42a5 5 0 0 1 5 5v19a5 5 0 0 1-5 5H11a5 5 0 0 1-5-5V28a5 5 0 0 1 5-5Z"/>
+    <path d="M18 23 12 9m13 7a10 10 0 0 1 13 0m-9 3a5 5 0 0 1 5 0M12 45h40"/>
+    <circle class="logo-accent" cx="18" cy="35" r="4"/><circle cx="32" cy="35" r="4"/><circle cx="46" cy="35" r="4"/>`,
   taboo: `<path class="logo-paper" d="M11 13h42a6 6 0 0 1 6 6v20a6 6 0 0 1-6 6H28L16 54v-9h-5a6 6 0 0 1-6-6V19a6 6 0 0 1 6-6Z"/><path d="M14 25h24m-24 9h33M8 55 56 9"/>`,
   bluff: `<path class="logo-accent" d="m8 14 33-6 7 38-33 6Z"/><path class="logo-paper" d="m24 18 31 4-4 36-32-4Z"/><path d="M24 39q13-15 26 0-13 13-26 0Z"/><circle class="logo-ink" cx="37" cy="39" r="3"/>`,
   maze: `<path class="logo-paper" d="M8 8h48v48H8Z"/><path d="M17 17h30v30H17V25h22v13H26m13-13v-8m8 21h9"/><path class="logo-ink" d="m23 28 8 10-8 5Z"/>`,
@@ -16,9 +19,6 @@ const MARKS = {
     <path d="m13 36 7-16 7 16m-11-5h8m14 5q4-5 8 0l-8 9h9"/>`,
   memory: `<rect class="logo-paper" x="9" y="9" width="46" height="46" rx="9"/>
     <circle class="logo-accent" cx="23" cy="23" r="6"/><path d="m41 17 6 6-6 6-6-6Zm-18 17 6 12H17Z"/><rect class="logo-ink" x="36" y="36" width="10" height="10" rx="2"/>`,
-  reaction: `<path class="logo-paper" d="M9 42h46v6a8 8 0 0 1-8 8H17a8 8 0 0 1-8-8Z"/>
-    <path class="logo-accent" d="M16 42v-5c0-6 5-9 10-9h12c5 0 10 3 10 9v5Z"/>
-    <path class="logo-ink" d="m34 6-9 12h7l-2 8 10-12h-7Z"/><path d="M12 21 8 17m44 4 4-4"/>`,
   majority: `<path class="logo-paper" d="M12 12h20a6 6 0 0 1 6 6v9a6 6 0 0 1-6 6H21l-7 6v-6h-2a6 6 0 0 1-6-6v-9a6 6 0 0 1 6-6Z"/>
     <path class="logo-accent" d="M36 28h17a5 5 0 0 1 5 5v9a5 5 0 0 1-5 5h-2v6l-8-6h-7a5 5 0 0 1-5-5v-9a5 5 0 0 1 5-5Z"/>
     <path d="m13 22 4 4 8-8m15 20h9"/>`,
@@ -36,11 +36,6 @@ const MARKS = {
     <path d="M18 25h12m-6-6v12m13-3h9"/><path class="logo-accent" d="M17 36h30v9H17Z"/><path d="M26 39h12m-12 3h12"/>`,
   rps: `<path class="logo-paper" d="M8 33 14 24l8 3 5 8-4 7H12Z"/><path class="logo-accent" d="m22 10 16 1 2 20-16-1Z"/>
     <path d="m28 17 6 1m-6 5 6 1m9 17 12-19m-12 19 12 4"/><circle class="logo-paper" cx="39" cy="46" r="5"/><circle class="logo-paper" cx="48" cy="51" r="5"/>`,
-  vault: `<path class="logo-paper" d="M11 13h42a4 4 0 0 1 4 4v31a4 4 0 0 1-4 4H11a4 4 0 0 1-4-4V17a4 4 0 0 1 4-4Z"/>
-    <circle class="logo-accent" cx="32" cy="32.5" r="11"/><circle cx="32" cy="32.5" r="3"/><path d="M32 22v7m-9 9 6-4m12 4-6-4M13 23h3m-3 18h3m32-18h3m-3 18h3"/>`,
-  odd: `<path class="logo-paper" d="M12 11h40a4 4 0 0 1 4 4v34a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4V15a4 4 0 0 1 4-4Z"/>
-    <circle cx="21" cy="23" r="4"/><circle cx="42" cy="23" r="4"/><circle cx="21" cy="41" r="4"/>
-    <path class="logo-accent" d="m42 34 7 7-7 7-7-7Z"/>`,
   timer: `<circle class="logo-paper" cx="32" cy="34" r="19"/><path class="logo-accent" d="M32 17v17h17a17 17 0 0 0-17-17Z"/>
     <path d="M27 9h10m-5 0v6m13 3 4-4M32 34l-7 6m-6-6h2m11 11v2"/><circle class="logo-ink" cx="32" cy="34" r="2"/>`,
 };

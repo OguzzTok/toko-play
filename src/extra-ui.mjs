@@ -1,5 +1,5 @@
 import { MAZE_EXIT, MAZE_WIDTH, mazeStep } from './extra-games.mjs';
-import { esc, icon } from './ui.mjs?v=5';
+import { esc, icon } from './ui.mjs?v=6';
 
 export function bluffForm(state) {
   return `<h1 id="player-heading" tabindex="-1">${esc(state.round.prompt)}</h1>` + (state.self.bluff ?

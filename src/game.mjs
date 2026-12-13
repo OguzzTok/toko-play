@@ -1,7 +1,8 @@
 import { QUIZ_TOPICS } from './quiz.mjs';
-import { ANSWER_TIME, CHAT_LIMIT, DECKS, matchesDrawing, normalize, roundFrom, roundScoring, shuffle, timedPoints, validateAnswer } from './rounds.mjs?v=5';
-import { ROOM_FEE, STARTING_CREDITS, gamePool, minPlayers, roomSettings } from './settings.mjs?v=5';
+import { ANSWER_TIME, CHAT_LIMIT, DECKS, matchesDrawing, normalize, roundFrom, roundScoring, shuffle, timedPoints, validateAnswer } from './rounds.mjs?v=6';
+import { ROOM_FEE, STARTING_CREDITS, gamePool, minPlayers, roomSettings } from './settings.mjs?v=6';
 import { isGuessGame } from './extra-games.mjs';
+import { SIGNAL_PLAN_TIME, SIGNAL_REPORT_TIME, isRelay, prepareSignals, privateSignal } from './signal.mjs';
 
 export const PICK_TIME = 6000;
 const QUIZ_CHOICES = ['random', ...QUIZ_TOPICS.map(topic => topic.id)];
@@ -210,8 +211,10 @@ export class PartyGame {
       this.setWindow('compose', now, 60000);
     } else if (game.id === 'bluff') {
       this.setWindow('compose', now, 26000);
-    } else if (game.id === 'memory' || game.id === 'reaction') {
-      this.setWindow('cue', now, game.id === 'memory' ? 4500 : 2300 + Math.floor(Math.random() * 3900));
+    } else if (game.id === 'memory') {
+      this.setWindow('cue', now, 4500);
+    } else if (game.id === 'signal') {
+      this.setWindow('signal-plan', now, SIGNAL_PLAN_TIME);
     } else {
       this.openAnswers(now);
     }
@@ -238,7 +241,35 @@ export class PartyGame {
     this.answerStart = now;
     this.setWindow('answer', now, ANSWER_TIME[this.game.id] * 1000);
     if (this.game.id === 'memory') this.round.prompt = 'Diziyi aynı sırayla gir';
-    if (this.game.id === 'reaction') this.round.prompt = 'Şimdi dokun!';
+  }
+
+  openSignalReports(now) {
+    prepareSignals(this.round, shuffle);
+    this.setWindow('signal-report', now, SIGNAL_REPORT_TIME);
+  }
+
+  signalMove(id, value, now) {
+    const round = this.round;
+    const error = (message = 'Bu aşamada geçerli bir seçim yap.') => ({ ok: false, error: message });
+    if (!isRelay(value?.relay)) return error('Bir röle seç.');
+
+    if (this.stage === 'signal-plan') {
+      if (value.phase !== 'plan' || (id !== round.saboteur && id !== round.watcher)) return error();
+      if (round.plans.has(id)) return error('Seçimin kilitlendi.');
+      round.plans.set(id, value.relay);
+      if (round.plans.size === 2) this.openSignalReports(now);
+    } else if (this.stage === 'signal-report') {
+      if (value.phase !== 'report' || typeof value.bad !== 'boolean') return error();
+      if (round.reports.has(id)) return error('Raporunu zaten yayınladın.');
+      round.reports.set(id, { relay: value.relay, bad: value.bad });
+      if (this.voters().every(player => round.reports.has(player))) this.openAnswers(now);
+    } else if (this.stage === 'answer') {
+      if (value.phase !== 'vote' || id === value.suspect || !round.players.includes(value.suspect)) return error('Bir röle ve bir şüpheli seç.');
+      if (this.answers.has(id)) return error('Bu tur zaten oy verdin.');
+      this.answers.set(id, { value: { relay: value.relay, suspect: value.suspect }, ms: now - this.answerStart });
+      if (this.voters().every(player => this.answers.has(player))) this.reveal('', now);
+    } else return error();
+    return { ok: true };
   }
 
   compose(value, now) {
@@ -289,16 +320,11 @@ export class PartyGame {
       return { ok: false, error: 'Bu tur için cevap alınmıyor.' };
     }
     if (!this.deadline || now >= this.deadline) return { ok: false, error: 'Bu turun süresi doldu.' };
+    if (this.game?.id === 'signal') return this.signalMove(id, value, now);
     if (!['answer', 'compose', 'cue'].includes(this.stage)) return { ok: false, error: 'Bu tur için cevap alınmıyor.' };
     const game = this.game.id;
     if (this.stage === 'compose' && game === 'bluff') return this.writeBluff(id, value, now);
     if (this.stage === 'compose' && id === this.round.lead) return this.compose(value, now);
-    if ((this.stage === 'cue' || this.stage === 'answer') && game === 'reaction' && value === 'early') {
-      if (this.answers.has(id)) return { ok: false, error: 'Bu turdaki hamlen alındı.' };
-      this.answers.set(id, { early: true });
-      if (this.stage === 'answer' && this.answeredCount() === this.answererIds().length) this.reveal('', now);
-      return { ok: true };
-    }
     if (this.stage !== 'answer' || this.round.lead === id || isGuessGame(game)) return { ok: false, error: 'Bu tur için cevap alınmıyor.' };
     if (this.answers.has(id) && game !== 'word') return { ok: false, error: 'Cevabın zaten alındı.' };
 
@@ -380,6 +406,8 @@ export class PartyGame {
     }
     if (!this.deadline || now < this.deadline) return false;
     if (this.stage === 'cue') this.openAnswers(now);
+    else if (this.stage === 'signal-plan') this.openSignalReports(now);
+    else if (this.stage === 'signal-report') this.openAnswers(now);
     else if (this.stage === 'compose' && this.game.id === 'bluff') this.openBluffs(now);
     else if (this.stage === 'compose') this.reveal('Anlatıcı süre içinde cümlelerini gönderemedi.', now);
     else if (this.stage === 'answer') this.reveal('', now);
@@ -408,7 +436,7 @@ export class PartyGame {
       const earned = base + bonus + finalBonus;
       player.score += earned;
       player.gameScore += earned;
-      return { id, name: player.name, value: answer?.value, ms: answer?.ms, early: Boolean(answer?.early), points: earned,
+      return { id, name: player.name, value: answer?.value, ms: answer?.ms, points: earned,
         base, bonus, finalBonus, streak: player.streak };
     }).sort((a, b) => b.points - a.points);
     const after = placements(participants);
@@ -477,7 +505,7 @@ export class PartyGame {
   }
 
   snapshot(id = null, now = Date.now()) {
-    const active = ['quiz-topic', 'compose', 'cue', 'answer', 'result'].includes(this.stage);
+    const active = ['quiz-topic', 'compose', 'signal-plan', 'signal-report', 'cue', 'answer', 'result'].includes(this.stage);
     const player = this.players.get(id);
     const ownAnswer = active ? this.answers.get(id) : null;
     const game = this.game?.id;
@@ -492,11 +520,16 @@ export class PartyGame {
       prompt: this.round.prompt, options: this.round.options, topic: this.round.topic, letters: this.round.letters, unit: this.round.unit,
       lead: this.round.lead, grid: this.round.grid, target: this.round.target, ink: this.round.ink?.slice(),
       chat: this.round.chat?.slice(), card: this.round.card, bluffCount: this.round.bluffs?.size,
+      signal: game === 'signal' ? {
+        plans: this.round.plans.size,
+        participants: this.round.players,
+        reports: [...this.round.reports].map(([author, claim]) => ({ author, ...claim })),
+      } : undefined,
       baitOwners: this.stage === 'result' ? this.round.baitOwners : undefined,
       pattern: this.stage === 'cue' && game === 'memory' ? this.round.pattern : undefined,
       patternLength: this.round.pattern?.length, answerCount: this.answeredCount(), answerTarget: this.answererIds().length,
     } : null;
-    const hideTimer = this.stage === 'cue' && game === 'reaction' || this.stage === 'answer' && game === 'timer' && id !== null;
+    const hideTimer = this.stage === 'answer' && game === 'timer' && id !== null;
     const showPlayer = current => current.online || current.score > 0 || current.balance !== STARTING_CREDITS || this.matchPlayers?.has(current.id);
     return {
       stage: this.stage, code: this.code, game, number: this.stage === 'lobby' ? 0 : this.stage === 'finished' ? this.completedRounds : this.index + 1,
@@ -509,7 +542,8 @@ export class PartyGame {
         ready: this.settings.credits && ready, inMatch: Boolean(this.stage !== 'lobby' && this.matchPlayers?.has(id)),
       })),
       self: player ? { id, name: player.name, eligible: this.eligible?.has(id), ready: player.ready, balance: player.balance,
-        answered: Boolean(ownAnswer), early: Boolean(ownAnswer?.early), answer: ownAnswer?.value, word: game === 'word' ? ownAnswer?.value : undefined,
+        answered: Boolean(ownAnswer), answer: ownAnswer?.value, word: game === 'word' ? ownAnswer?.value : undefined,
+        signal: game === 'signal' && active ? privateSignal(this.round, id, this.stage) : undefined,
         drawPoints: isGuessGame(game) ? ownAnswer?.award : undefined,
         bluff: game === 'bluff' && active ? this.round.bluffs.get(id) : undefined,
         ownBait: game === 'bluff' && active ? this.round.baitOwners?.flatMap((owners, index) => owners.includes(id) ? [index] : []) : undefined,

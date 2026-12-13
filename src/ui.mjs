@@ -1,5 +1,6 @@
-import { GAMES, GROUPS, SYMBOLS } from './catalog.mjs?v=5';
-import { gameMark } from './logos.mjs?v=5';
+import { GAMES, GROUPS, SYMBOLS } from './catalog.mjs?v=6';
+import { gameMark } from './logos.mjs?v=6';
+import { RELAYS } from './signal.mjs';
 
 const ICONS = {
   search: '<circle cx="10.8" cy="10.8" r="6.4"/><path d="m15.6 15.6 4.5 4.5"/>',
@@ -35,7 +36,7 @@ const ICONS = {
   hash: '<path d="m10 3-3 18M17 3l-3 18M4 9h16M3 15h16"/>',
   sum: '<path d="M19 5H6l7 7-7 7h13m-1-14 1 3m-1 11 1-3"/>',
   hand: '<path d="M7 12V6a1.5 1.5 0 0 1 3 0v5-7a1.5 1.5 0 0 1 3 0v7-5a1.5 1.5 0 0 1 3 0v6-3a1.5 1.5 0 0 1 3 0v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.5L4 14a1.5 1.5 0 0 1 2-2l2 2"/>',
-  vault: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="12" cy="12" r="4"/><path d="M12 8v2m3.5 4-1.7-1M8.5 14l1.7-1m-5 7v1m13-1v1"/>',
+  info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 12v4m0-8h.01"/>',
   coin: '<circle cx="12" cy="12" r="8.5"/><path d="M14.5 9.5a3 3 0 1 0 0 5"/>',
 };
 
@@ -74,9 +75,11 @@ export function gameCards(group, query = '') {
   const games = GAMES.filter(game => (group === 'Tümü' || game.group === group) && searchText(`${game.name} ${game.description}`).includes(term));
   if (!games.length) return '<p class="catalog-empty" role="status">Bu aramaya uygun oyun yok.</p>';
   return games.map((game, index) => `
-    <button type="button" class="game-card" data-action="detail" data-game="${game.id}">
+    <button type="button" class="game-card" data-action="detail" data-game="${game.id}" aria-haspopup="dialog">
       <span class="card-picture">${gameCover(game, index >= 8)}</span>
-      <span class="poster-copy"><strong>${game.name}</strong><span class="poster-meta">${icon('people', 15)} ${game.min}–12 oyuncu <span class="poster-category">${game.group}</span></span></span>
+      <span class="poster-copy"><strong>${game.name}</strong><span class="poster-description">${game.description}</span>
+        <span class="poster-meta"><span>${icon('people', 15)} ${game.min}–12 oyuncu</span><span>${icon('clock', 14)} ${game.span}</span></span>
+        <span class="poster-guide">${icon('info', 16)} Nasıl oynanır?</span></span>
     </button>`).join('');
 }
 
@@ -147,9 +150,7 @@ export function outcome(state) {
   if (state.game === 'sort') return `<div class="result-callout"><p>Doğru sıra</p><ol class="correct-order">${correct.map(index => `<li>${esc(state.round.options[index])}</li>`).join('')}</ol></div>`;
   if (state.game === 'sum') return `<p class="result-callout">Hedef toplam <strong>${state.round.target}</strong></p>`;
   if (state.game === 'timer') return `<p class="result-callout">Hedef süre <strong>${state.round.target} saniye</strong></p>`;
-  if (state.game === 'vault') return `<p class="result-callout">${state.result.requested} pay istendi. Kasa sınırı <strong>${state.round.target}</strong>. ${state.result.requested > state.round.target ? 'Sınır aşıldı.' : 'Kasa paylaştırıldı.'}</p>`;
-  if (state.game === 'odd') return `<p class="result-callout">Farklı simge <strong>${Math.floor(correct / 4) + 1}. sıra, ${correct % 4 + 1}. sütun</strong></p>`;
-  if (['reaction', 'run', 'maze'].includes(state.game)) {
+  if (['run', 'maze'].includes(state.game)) {
     const quickest = rows.filter(row => Number.isFinite(row.value)).sort((left, right) => left.value - right.value)[0];
     return `<p class="result-callout">${quickest ? `En kısa süre <strong>${quickest.value} ms</strong>` : 'Bu turda süre kaydedilmedi.'}</p>`;
   }
@@ -172,12 +173,14 @@ export function resultRows(state) {
   const rows = state.result.rows;
   return `<ul class="result-rows">${rows.map(row => {
     let answer = '';
-    if (row.early) answer = 'Erken dokundu';
+    if (state.game === 'signal') {
+      const suspect = row.value && state.players.find(player => player.id === row.value.suspect)?.name;
+      answer = row.value ? `${RELAYS[row.value.relay]} · ${suspect || 'Şüpheli yok'}` : row.id === state.result.signal.saboteur ? 'Parazit' : 'Oy vermedi';
+    }
     else if (row.value === undefined) answer = row.id === state.round.lead ? (state.game === 'draw' ? 'Çizer' : 'Anlatıcı') : state.game === 'bluff' && row.base ? 'Blöfüne inanıldı' : 'Cevap yok';
     else if (state.game === 'memory') answer = row.points ? 'Dizi doğru' : 'Dizi farklı';
-    else if (['reaction', 'run', 'timer'].includes(state.game)) answer = `${row.value} ms`;
+    else if (['run', 'timer'].includes(state.game)) answer = `${row.value} ms`;
     else if (state.game === 'maze') answer = `${(row.value / 1000).toLocaleString('tr-TR', { maximumFractionDigits: 1 })} sn içinde çıktı`;
-    else if (state.game === 'odd') answer = row.value.index === state.result.correct ? `${row.value.time} ms` : 'Farklı simgeyi bulamadı';
     else if (state.game === 'sum') answer = row.value.map(index => state.round.grid[index]).join(' + ');
     else if (state.game === 'sort') answer = `${row.base / 25} öğe doğru yerde`;
     else if (state.game === 'closest') answer = new Intl.NumberFormat('tr-TR').format(row.value);
