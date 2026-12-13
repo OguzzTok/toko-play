@@ -1,5 +1,5 @@
 import { RELAYS } from './signal.mjs';
-import { esc, icon } from './ui.mjs?v=6';
+import { esc, icon } from './ui.mjs?v=7';
 
 const ROLE_NAMES = { jammer: 'Parazit', watcher: 'Nöbetçi', operator: 'Operatör' };
 

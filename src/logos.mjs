@@ -1,5 +1,9 @@
 // Original marks for the game catalog. The silhouettes hold up on the shared screen and on phones.
 const MARKS = {
+  rail: `<path class="logo-paper" d="M5 26h18l2-13h15v18h11l7 10v5H5Z"/>
+    <path class="logo-accent" d="M12 16h7v10h-7zM28 18h8v10h-8z"/>
+    <path d="M8 35h44M4 54h56m-48-3-3 7m19-7-3 7m21-7-3 7"/>
+    <circle class="logo-accent" cx="15" cy="46" r="6"/><circle class="logo-accent" cx="33" cy="46" r="6"/><circle class="logo-paper" cx="50" cy="46" r="4"/>`,
   signal: `<path class="logo-paper" d="M11 23h42a5 5 0 0 1 5 5v19a5 5 0 0 1-5 5H11a5 5 0 0 1-5-5V28a5 5 0 0 1 5-5Z"/>
     <path d="M18 23 12 9m13 7a10 10 0 0 1 13 0m-9 3a5 5 0 0 1 5 0M12 45h40"/>
     <circle class="logo-accent" cx="18" cy="35" r="4"/><circle cx="32" cy="35" r="4"/><circle cx="46" cy="35" r="4"/>`,

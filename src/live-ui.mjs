@@ -1,4 +1,4 @@
-import { esc, icon } from './ui.mjs?v=6';
+import { esc, icon } from './ui.mjs?v=7';
 
 export function quizOptions(options, playable = false, correct = null) {
   return `<div class="quiz-options">${options.map((option, index) => {

@@ -1,9 +1,10 @@
-import { DILEMMAS, DRAW_PROMPTS, ESTIMATES, ORDERS, WHO, WORDS } from './catalog.mjs?v=6';
+import { DILEMMAS, DRAW_PROMPTS, ESTIMATES, ORDERS, WHO, WORDS } from './catalog.mjs?v=7';
 import { BLUFF_DECK, TABOO_DECK, makeMaze, validMazePath } from './extra-games.mjs';
 import { createSignalRound, scoreSignal } from './signal.mjs';
+import { createRailRound, scoreRail } from './rail.mjs';
 
 export const ANSWER_TIME = { quiz: 18, closest: 22, word: 30, memory: 14, majority: 16,
-  who: 18, impostor: 20, draw: 50, sort: 24, run: 16, sum: 22, rps: 12, timer: 20, taboo: 45, bluff: 16, maze: 30, signal: 18 };
+  who: 18, impostor: 20, draw: 50, sort: 24, run: 16, sum: 22, rps: 12, timer: 20, taboo: 45, bluff: 16, maze: 30, signal: 18, rail: 20 };
 
 export const DECKS = { closest: ESTIMATES, word: WORDS, majority: DILEMMAS, who: WHO, sort: ORDERS, draw: DRAW_PROMPTS, taboo: TABOO_DECK, bluff: BLUFF_DECK };
 export const CHAT_LIMIT = 36;
@@ -38,6 +39,8 @@ const indices = size => Array.from({ length: size }, (_, index) => index);
 
 export function roundFrom(game, entry, index, eligible) {
   switch (game) {
+    case 'rail':
+      return createRailRound(eligible, shuffle);
     case 'signal':
       return createSignalRound(eligible, shuffle);
     case 'quiz': {
@@ -99,6 +102,8 @@ function distinct(values, length, range) {
 
 export function validateAnswer(kind, round, value, age) {
   switch (kind) {
+    case 'rail':
+      return indexIn(value, round.switchCount + 1) ? accepted(value) : rejected('Bir makas seç ya da pas geç.');
     case 'closest':
       return typeof value === 'number' && Number.isFinite(value) && Math.abs(value) <= 1e12 ? accepted(value) : rejected('Geçerli bir sayı gir.');
     case 'word': {
@@ -127,6 +132,7 @@ export function validateAnswer(kind, round, value, age) {
 }
 
 export function roundScoring(kind, round, answers, guesserCount) {
+  if (kind === 'rail') return scoreRail(round, answers);
   if (kind === 'signal') return scoreSignal(round, answers);
   const values = [...answers.values()].map(answer => answer.value);
   const { correct, options, target } = round;

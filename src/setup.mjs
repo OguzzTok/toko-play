@@ -1,6 +1,6 @@
-import { GAMES, GROUPS } from './catalog.mjs?v=6';
-import { MAX_PLAYERS, MAX_ROUNDS, ROOM_FEE, STARTING_CREDITS, creditBounds, gamePool, minPlayers } from './settings.mjs?v=6';
-import { esc, gameIcon, icon } from './ui.mjs?v=6';
+import { GAMES, GROUPS } from './catalog.mjs?v=7';
+import { MAX_PLAYERS, MAX_ROUNDS, ROOM_FEE, STARTING_CREDITS, creditBounds, gamePool, minPlayers } from './settings.mjs?v=7';
+import { esc, gameIcon, icon } from './ui.mjs?v=7';
 
 export const MODES = { manual: 'Elle seç', category: 'Kategori seç', random: 'Rastgele' };
 export const formatNumber = value => new Intl.NumberFormat('tr-TR').format(value);

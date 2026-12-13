@@ -1,8 +1,9 @@
 import { QUIZ_TOPICS } from './quiz.mjs';
-import { ANSWER_TIME, CHAT_LIMIT, DECKS, matchesDrawing, normalize, roundFrom, roundScoring, shuffle, timedPoints, validateAnswer } from './rounds.mjs?v=6';
-import { ROOM_FEE, STARTING_CREDITS, gamePool, minPlayers, roomSettings } from './settings.mjs?v=6';
+import { ANSWER_TIME, CHAT_LIMIT, DECKS, matchesDrawing, normalize, roundFrom, roundScoring, shuffle, timedPoints, validateAnswer } from './rounds.mjs?v=7';
+import { ROOM_FEE, STARTING_CREDITS, gamePool, minPlayers, roomSettings } from './settings.mjs?v=7';
 import { isGuessGame } from './extra-games.mjs';
 import { SIGNAL_PLAN_TIME, SIGNAL_REPORT_TIME, isRelay, prepareSignals, privateSignal } from './signal.mjs';
+import { RAIL_RUN_TIME, runRail } from './rail.mjs';
 
 export const PICK_TIME = 6000;
 const QUIZ_CHOICES = ['random', ...QUIZ_TOPICS.map(topic => topic.id)];
@@ -243,6 +244,13 @@ export class PartyGame {
     if (this.game.id === 'memory') this.round.prompt = 'Diziyi aynı sırayla gir';
   }
 
+  completeAnswers(now) {
+    if (this.game.id === 'rail') {
+      this.round.railTrip = runRail(this.round, this.answers);
+      this.setWindow('rail-run', now, RAIL_RUN_TIME);
+    } else this.reveal('', now);
+  }
+
   openSignalReports(now) {
     prepareSignals(this.round, shuffle);
     this.setWindow('signal-report', now, SIGNAL_REPORT_TIME);
@@ -335,7 +343,7 @@ export class PartyGame {
       return { ok: false, error: 'Daha uzun bir kelimen kayıtlı.' };
     }
     this.answers.set(id, { value: checked.value, ms: now - this.answerStart });
-    if (game !== 'word' && this.answeredCount() === this.answererIds().length) this.reveal('', now);
+    if (game !== 'word' && this.answeredCount() === this.answererIds().length) this.completeAnswers(now);
     return { ok: true };
   }
 
@@ -410,7 +418,8 @@ export class PartyGame {
     else if (this.stage === 'signal-report') this.openAnswers(now);
     else if (this.stage === 'compose' && this.game.id === 'bluff') this.openBluffs(now);
     else if (this.stage === 'compose') this.reveal('Anlatıcı süre içinde cümlelerini gönderemedi.', now);
-    else if (this.stage === 'answer') this.reveal('', now);
+    else if (this.stage === 'answer') this.completeAnswers(now);
+    else if (this.stage === 'rail-run') this.reveal('', now);
     else return false;
     return true;
   }
@@ -505,7 +514,7 @@ export class PartyGame {
   }
 
   snapshot(id = null, now = Date.now()) {
-    const active = ['quiz-topic', 'compose', 'signal-plan', 'signal-report', 'cue', 'answer', 'result'].includes(this.stage);
+    const active = ['quiz-topic', 'compose', 'signal-plan', 'signal-report', 'cue', 'answer', 'rail-run', 'result'].includes(this.stage);
     const player = this.players.get(id);
     const ownAnswer = active ? this.answers.get(id) : null;
     const game = this.game?.id;
@@ -520,6 +529,7 @@ export class PartyGame {
       prompt: this.round.prompt, options: this.round.options, topic: this.round.topic, letters: this.round.letters, unit: this.round.unit,
       lead: this.round.lead, grid: this.round.grid, target: this.round.target, ink: this.round.ink?.slice(),
       chat: this.round.chat?.slice(), card: this.round.card, bluffCount: this.round.bluffs?.size,
+      yard: this.round.yard, switchCount: this.round.switchCount, railTrip: this.round.railTrip,
       signal: game === 'signal' ? {
         plans: this.round.plans.size,
         participants: this.round.players,

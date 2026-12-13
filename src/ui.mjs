@@ -1,5 +1,5 @@
-import { GAMES, GROUPS, SYMBOLS } from './catalog.mjs?v=6';
-import { gameMark } from './logos.mjs?v=6';
+import { GAMES, GROUPS, SYMBOLS } from './catalog.mjs?v=7';
+import { gameMark } from './logos.mjs?v=7';
 import { RELAYS } from './signal.mjs';
 
 const ICONS = {
@@ -177,6 +177,7 @@ export function resultRows(state) {
       const suspect = row.value && state.players.find(player => player.id === row.value.suspect)?.name;
       answer = row.value ? `${RELAYS[row.value.relay]} · ${suspect || 'Şüpheli yok'}` : row.id === state.result.signal.saboteur ? 'Parazit' : 'Oy vermedi';
     }
+    else if (state.game === 'rail') answer = row.value === undefined ? 'Hamle yapmadı' : row.value ? `Makas ${row.value}` : 'Pas geçti';
     else if (row.value === undefined) answer = row.id === state.round.lead ? (state.game === 'draw' ? 'Çizer' : 'Anlatıcı') : state.game === 'bluff' && row.base ? 'Blöfüne inanıldı' : 'Cevap yok';
     else if (state.game === 'memory') answer = row.points ? 'Dizi doğru' : 'Dizi farklı';
     else if (['run', 'timer'].includes(state.game)) answer = `${row.value} ms`;

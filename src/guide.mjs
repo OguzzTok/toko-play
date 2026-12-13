@@ -1,7 +1,11 @@
 import { QUIZ_TOPICS } from './quiz.mjs';
-import { gameCover, icon } from './ui.mjs?v=6';
+import { gameCover, icon } from './ui.mjs?v=7';
 
 const GUIDES = {
+  rail: [
+    ['Telefonundaki istasyon numarasını bul. Haritadaki oklar makasların açık yönünü gösterir.', '20 saniye içinde bir makası gizlice çevir veya pas geç. Aynı makası iki kişi çevirirse hamleler birbirini götürür. Üç kişi çevirirse makas yön değiştirir.', 'Seçimler kilitlenince tren yola çıkar. Ortak ekrandan hangi istasyona vardığını izle.'],
+    'Tren senin istasyonuna varırsa 100, aynı ana hattaki başka bir istasyona varırsa 30 taban puan alırsın. Puan için makas seç veya pas geç.',
+  ],
   signal: [
     ['Telefonunda gizli rolün açılır. Parazit bir röleyi bozar, Nöbetçi bir röleyi tarar. Operatörler özel ipucu alır.', 'Telefonundan masaya bir rapor yayınla. Raporları arkadaşlarınla tartış ve kime güveneceğine karar ver.', 'Kapatılacak röleye ve Parazit olduğunu düşündüğün oyuncuya oy ver. Eşit oy varsa masa o konuda karar veremez.'],
     'Ekip oyuncuları doğru röle için 60, doğru Parazit için 40 taban puan alır. Hamle yapan Parazit, masanın kaçırdığı her hedef için ilgili puanı kazanır.',

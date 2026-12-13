@@ -1,4 +1,6 @@
 export const GAMES = [
+  { id: 'rail', name: 'Yük Treni', group: 'Strateji', tone: 'peach', min: 2,
+    description: 'Makasını gizlice çevir. Treni kendi istasyonuna çek.', span: '24 sn' },
   { id: 'signal', name: 'Son Sinyal', group: 'Rol', tone: 'blue', min: 4,
     description: 'Üç röle, bir gizli Parazit. Raporları karşılaştır, bozuk röleyi ve suçluyu bul.', span: '46 sn' },
   { id: 'taboo', name: 'Tabu', group: 'Kelime', icon: 'x', tone: 'pink', min: 2,

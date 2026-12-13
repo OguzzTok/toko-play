@@ -1,5 +1,5 @@
 import { QUIZ_TOPICS } from './quiz.mjs';
-import { esc, gameById, gameIcon, icon } from './ui.mjs?v=6';
+import { esc, gameById, gameIcon, icon } from './ui.mjs?v=7';
 
 const TOPIC_NAMES = { random: 'Rastgele', ...Object.fromEntries(QUIZ_TOPICS.map(topic => [topic.id, topic.name])) };
 

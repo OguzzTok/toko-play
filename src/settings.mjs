@@ -1,4 +1,4 @@
-import { GAMES, GROUPS } from './catalog.mjs?v=6';
+import { GAMES, GROUPS } from './catalog.mjs?v=7';
 
 export const MAX_PLAYERS = 12;
 export const MAX_ROUNDS = 30;

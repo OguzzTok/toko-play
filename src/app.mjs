@@ -1,16 +1,17 @@
-import { answerReceipt, ballotLine, ballotMarkup, nextButtonLabel, personalScore, resultControls, roundChip, roundClock } from './arena.mjs?v=6';
+import { answerReceipt, ballotLine, ballotMarkup, nextButtonLabel, personalScore, resultControls, roundChip, roundClock } from './arena.mjs?v=7';
 import { bindDrawing, drawingCanvas, paintInk } from './drawing.mjs';
 import { MAZE_EXIT, MAZE_START, MAZE_WIDTH, isGuessGame, mazeStep } from './extra-games.mjs';
-import { bluffForm, mazeBoard, mazeControls, tabooCard } from './extra-ui.mjs?v=6';
+import { bluffForm, mazeBoard, mazeControls, tabooCard } from './extra-ui.mjs?v=7';
 import { guideContent } from './guide.mjs';
-import { chatLine, chatLog, finishSummary, quizOptions } from './live-ui.mjs?v=6';
-import { GuestRoom, HostRoom, cleanCode, randomId } from './network.mjs?v=6';
-import { CHAT_LIMIT } from './rounds.mjs?v=6';
-import { ROOM_FEE, creditBounds, gamePool, minPlayers, roomSettings } from './settings.mjs?v=6';
-import { creditResult, describePool, formatNumber, roundLabel, selectionProblem, setupPage, setupSelections, setupSummary, stakeHint } from './setup.mjs?v=6';
+import { chatLine, chatLog, finishSummary, quizOptions } from './live-ui.mjs?v=7';
+import { GuestRoom, HostRoom, cleanCode, randomId } from './network.mjs?v=7';
+import { railHost, railOutcome, railPhone, updateRailPreview } from './rail-ui.mjs';
+import { CHAT_LIMIT } from './rounds.mjs?v=7';
+import { ROOM_FEE, creditBounds, gamePool, minPlayers, roomSettings } from './settings.mjs?v=7';
+import { creditResult, describePool, formatNumber, roundLabel, selectionProblem, setupPage, setupSelections, setupSummary, stakeHint } from './setup.mjs?v=7';
 import { signalHost, signalOutcome, signalPhone, signalReports } from './signal-ui.mjs';
-import { setTheme, themeMenu } from './theme.mjs?v=6';
-import { brand, esc, gameById, gameCards, gameIcon, home, icon, leaderboard, letters, outcome, pattern, resultRows, symbolButtons } from './ui.mjs?v=6';
+import { setTheme, themeMenu } from './theme.mjs?v=7';
+import { brand, esc, gameById, gameCards, gameIcon, home, icon, leaderboard, letters, outcome, pattern, resultRows, symbolButtons } from './ui.mjs?v=7';
 
 const main = document.querySelector('#main');
 const header = document.querySelector('#header');
@@ -432,6 +433,7 @@ function drawQr() {
 }
 
 function roundPrompt() {
+  if (state.game === 'rail' && state.stage === 'rail-run') return 'Tren yola çıktı';
   if (state.game === 'signal') {
     if (state.stage === 'signal-plan') return 'Röleler sessiz';
     return state.stage === 'signal-report' ? 'Rapor zamanı' : 'Son oylama';
@@ -440,6 +442,7 @@ function roundPrompt() {
 }
 
 function roundOutcome() {
+  if (state.game === 'rail') return railOutcome(state);
   return state.game === 'signal' ? signalOutcome(state) : outcome(state);
 }
 
@@ -474,6 +477,7 @@ function hostGame() {
         ${state.game === 'taboo' ? '<p class="intro">Anlatıcıyı dinle, tahminini telefonundan gönder.</p>' : ''}
         ${state.game === 'bluff' && state.stage === 'compose' ? `<p class="intro">${state.round.bluffCount} oyuncu blöfünü yazdı.</p>` : ''}
         ${state.game === 'signal' ? signalHost(state) : ''}
+        ${state.game === 'rail' ? railHost(state) : ''}
         ${lead ? `<p class="storyteller">${state.game === 'draw' ? 'Çizer' : 'Anlatıcı'} <strong>${esc(lead.name)}</strong></p>` : ''}
         ${state.stage === 'answer' ? '<p class="progress-text" data-progress></p>' : ''}`}
     </section>
@@ -550,6 +554,7 @@ function playerRound() {
     return `<h1 id="player-heading" tabindex="-1">Sonraki ${next} oynayabilirsin</h1><p class="intro">Bu tur için ortak ekranı takip edebilirsin.</p>`;
   }
   if (game === 'signal') return signalPhone(state);
+  if (game === 'rail') return railPhone(state);
   if (stage === 'compose' && game === 'bluff') return bluffForm(state);
   if (stage === 'compose') return round.lead === self.id ? composeForm() : `<h1 id="player-heading" tabindex="-1">Anlatıcı cümlelerini yazıyor</h1>
     <p class="intro">${esc(state.players.find(player => player.id === round.lead)?.name)} birazdan üç cümle paylaşacak.</p>`;
@@ -947,6 +952,7 @@ document.addEventListener('submit', event => {
   }
   if (form.id === 'word-form') submitAnswer(String(data.get('answer')));
   if (form.id === 'bluff-form') submitAnswer(String(data.get('answer')));
+  if (form.id === 'rail-form') submitAnswer(Number(data.get('switch')));
   if (form.id === 'signal-plan-form') submitAnswer({ phase: 'plan', relay: Number(data.get('relay')) });
   if (form.id === 'signal-report-form') submitAnswer({ phase: 'report', relay: Number(data.get('relay')), bad: data.get('claim') === 'bad' });
   if (form.id === 'signal-vote-form') submitAnswer({ phase: 'vote', relay: Number(data.get('relay')), suspect: String(data.get('suspect')) });
@@ -972,6 +978,8 @@ document.addEventListener('input', event => {
 });
 
 document.addEventListener('change', event => {
+  const railForm = event.target.closest('#rail-form');
+  if (railForm) updateRailPreview(state, railForm);
   if (page !== 'setup' || openingRoom) return;
   const field = event.target;
   if (field.id === 'room-capacity') updateSetup({ capacity: Number(field.value) }, true);
