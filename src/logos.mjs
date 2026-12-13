@@ -1,5 +1,8 @@
 // Original marks for the game catalog. The silhouettes hold up on the shared screen and on phones.
 const MARKS = {
+  taboo: `<path class="logo-paper" d="M11 13h42a6 6 0 0 1 6 6v20a6 6 0 0 1-6 6H28L16 54v-9h-5a6 6 0 0 1-6-6V19a6 6 0 0 1 6-6Z"/><path d="M14 25h24m-24 9h33M8 55 56 9"/>`,
+  bluff: `<path class="logo-accent" d="m8 14 33-6 7 38-33 6Z"/><path class="logo-paper" d="m24 18 31 4-4 36-32-4Z"/><path d="M24 39q13-15 26 0-13 13-26 0Z"/><circle class="logo-ink" cx="37" cy="39" r="3"/>`,
+  maze: `<path class="logo-paper" d="M8 8h48v48H8Z"/><path d="M17 17h30v30H17V25h22v13H26m13-13v-8m8 21h9"/><path class="logo-ink" d="m23 28 8 10-8 5Z"/>`,
   quiz: `<path class="logo-paper" d="M13 17h27a7 7 0 0 1 7 7v10a7 7 0 0 1-7 7H27L17 48v-7h-4a7 7 0 0 1-7-7V24a7 7 0 0 1 7-7Z"/>
     <path d="M21 25a5.5 5.5 0 1 1 8.2 4.8c-1.7 1-2.7 1.8-2.7 3.2"/><circle class="logo-ink" cx="26.5" cy="37" r="1.5"/>
     <path class="logo-accent" d="m48 7 3 7 7 2-7 3-3 7-3-7-7-3 7-2Z"/>`,

@@ -1,7 +1,7 @@
 import { PEER_OPTIONS } from './config.mjs';
-import { PartyGame } from './game.mjs?v=4';
+import { PartyGame } from './game.mjs?v=5';
 
-const VERSION = 4;
+const VERSION = 5;
 const CODE_LETTERS = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
 
 export function randomId() {
@@ -171,8 +171,10 @@ export class HostRoom {
       } else if (message.type === 'draw') {
         const ink = this.game.draw(member.id, message.roundId, message.ink);
         if (ink !== undefined) this.broadcast('ink', { roundId: message.roundId, ink }, this.onInk);
+      } else if (message.type === 'taboo-pass') {
+        if (this.game.passTaboo(member.id, message.roundId, message.card)) this.publish();
       } else if (message.type === 'guess') {
-        const { entry, ...outcome } = this.game.guess(member.id, message.roundId, message.value);
+        const { entry, ...outcome } = this.game.guess(member.id, message.roundId, message.value, Date.now(), message.card);
         send(connection, 'ack', { roundId: message.roundId, ...outcome });
         if (entry) this.broadcast('chat', { roundId: message.roundId, entry }, this.onChat);
         if (outcome.solved) this.publish();

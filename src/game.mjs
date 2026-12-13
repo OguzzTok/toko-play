@@ -1,6 +1,7 @@
 import { QUIZ_TOPICS } from './quiz.mjs';
-import { ANSWER_TIME, CHAT_LIMIT, DECKS, matchesDrawing, normalize, roundFrom, roundScoring, shuffle, timedPoints, validateAnswer } from './rounds.mjs';
-import { ROOM_FEE, STARTING_CREDITS, gamePool, minPlayers, roomSettings } from './settings.mjs?v=4';
+import { ANSWER_TIME, CHAT_LIMIT, DECKS, matchesDrawing, normalize, roundFrom, roundScoring, shuffle, timedPoints, validateAnswer } from './rounds.mjs?v=5';
+import { ROOM_FEE, STARTING_CREDITS, gamePool, minPlayers, roomSettings } from './settings.mjs?v=5';
+import { isGuessGame } from './extra-games.mjs';
 
 export const PICK_TIME = 6000;
 const QUIZ_CHOICES = ['random', ...QUIZ_TOPICS.map(topic => topic.id)];
@@ -207,6 +208,8 @@ export class PartyGame {
       this.setWindow('quiz-topic', now, PICK_TIME);
     } else if (game.id === 'impostor') {
       this.setWindow('compose', now, 60000);
+    } else if (game.id === 'bluff') {
+      this.setWindow('compose', now, 26000);
     } else if (game.id === 'memory' || game.id === 'reaction') {
       this.setWindow('cue', now, game.id === 'memory' ? 4500 : 2300 + Math.floor(Math.random() * 3900));
     } else {
@@ -255,6 +258,32 @@ export class PartyGame {
     return { ok: true };
   }
 
+  writeBluff(id, value, now) {
+    const text = typeof value === 'string' && value.length <= 56 ? value.replace(/[\x00-\x1f\x7f]/g, ' ').trim() : '';
+    if (!text) return { ok: false, error: 'Kısa bir sahte cevap yaz.' };
+    if (this.round.bluffs.has(id)) return { ok: false, error: 'Blöfün zaten kaydedildi.' };
+    this.round.bluffs.set(id, text);
+    if (this.voters().every(player => this.round.bluffs.has(player))) this.openBluffs(now);
+    return { ok: true };
+  }
+
+  openBluffs(now) {
+    const [correct, ...reserve] = this.round.secret;
+    const options = new Map([[normalize(correct), { text: correct, owners: [] }]]);
+    for (const [id, text] of this.round.bluffs) {
+      const key = normalize(text);
+      if (key === normalize(correct)) continue;
+      if (options.has(key)) options.get(key).owners.push(id);
+      else options.set(key, { text, owners: [id] });
+    }
+    for (const text of reserve) if (options.size < 3 && !options.has(normalize(text))) options.set(normalize(text), { text, owners: [] });
+    const ballot = shuffle([...options.values()]);
+    this.round.options = ballot.map(option => option.text);
+    this.round.baitOwners = ballot.map(option => option.owners);
+    this.round.correct = this.round.options.indexOf(correct);
+    this.openAnswers(now);
+  }
+
   submit(id, roundId, value, now = Date.now()) {
     if (roundId !== this.roundId || !this.eligible?.has(id) || !this.players.get(id)?.online) {
       return { ok: false, error: 'Bu tur için cevap alınmıyor.' };
@@ -262,6 +291,7 @@ export class PartyGame {
     if (!this.deadline || now >= this.deadline) return { ok: false, error: 'Bu turun süresi doldu.' };
     if (!['answer', 'compose', 'cue'].includes(this.stage)) return { ok: false, error: 'Bu tur için cevap alınmıyor.' };
     const game = this.game.id;
+    if (this.stage === 'compose' && game === 'bluff') return this.writeBluff(id, value, now);
     if (this.stage === 'compose' && id === this.round.lead) return this.compose(value, now);
     if ((this.stage === 'cue' || this.stage === 'answer') && game === 'reaction' && value === 'early') {
       if (this.answers.has(id)) return { ok: false, error: 'Bu turdaki hamlen alındı.' };
@@ -269,11 +299,12 @@ export class PartyGame {
       if (this.stage === 'answer' && this.answeredCount() === this.answererIds().length) this.reveal('', now);
       return { ok: true };
     }
-    if (this.stage !== 'answer' || this.round.lead === id || game === 'draw') return { ok: false, error: 'Bu tur için cevap alınmıyor.' };
+    if (this.stage !== 'answer' || this.round.lead === id || isGuessGame(game)) return { ok: false, error: 'Bu tur için cevap alınmıyor.' };
     if (this.answers.has(id) && game !== 'word') return { ok: false, error: 'Cevabın zaten alındı.' };
 
     const checked = validateAnswer(game, this.round, value, now - this.answerStart);
     if (!checked.ok) return checked;
+    if (game === 'bluff' && this.round.baitOwners[checked.value].includes(id)) return { ok: false, error: 'Kendi yazdığın cevaba oy veremezsin.' };
     if (game === 'word' && (this.answers.get(id)?.value.length || 0) > checked.value.length) {
       return { ok: false, error: 'Daha uzun bir kelimen kayıtlı.' };
     }
@@ -282,9 +313,10 @@ export class PartyGame {
     return { ok: true };
   }
 
-  guess(id, roundId, value, now = Date.now()) {
+  guess(id, roundId, value, now = Date.now(), card) {
     const player = this.players.get(id);
-    if (this.stage !== 'answer' || this.game.id !== 'draw' || roundId !== this.roundId ||
+    const game = this.game?.id;
+    if (this.stage !== 'answer' || !isGuessGame(game) || roundId !== this.roundId || (game === 'taboo' && card !== this.round.card) ||
         !this.eligible.has(id) || !player?.online || this.round.lead === id || this.answers.has(id) || now >= this.deadline) {
       return { ok: false, error: 'Bu tur için tahmin alınmıyor.' };
     }
@@ -294,15 +326,24 @@ export class PartyGame {
     this.guessAt.set(id, now);
     const solved = matchesDrawing(text, this.round.secret);
     const ms = now - this.answerStart;
-    const points = solved ? timedPoints('draw', ms) : 0;
+    const points = solved ? game === 'taboo' ? 100 : timedPoints('draw', ms) : 0;
     const entry = solved ? { name: player.name, points, ms } : { name: player.name, text };
     this.round.chat.push(entry);
     if (this.round.chat.length > CHAT_LIMIT) this.round.chat.shift();
     if (solved) {
       this.answers.set(id, { value: this.round.secret[0], award: points, ms });
-      if (this.answeredCount() === this.answererIds().length) this.reveal('', now);
+      if (game === 'taboo' || this.answeredCount() === this.answererIds().length) this.reveal('', now);
     }
     return { ok: true, entry, solved, points };
+  }
+
+  passTaboo(id, roundId, card, now = Date.now()) {
+    if (this.stage !== 'answer' || this.game.id !== 'taboo' || this.round.lead !== id || !this.players.get(id)?.online ||
+        roundId !== this.roundId || card !== this.round.card || card >= 2 || now >= this.deadline) return false;
+    const [word, blocked] = this.drawEntry('taboo');
+    Object.assign(this.round, { secret: [word], blocked, card: card + 1, chat: [] });
+    this.guessAt.clear();
+    return true;
   }
 
   draw(id, roundId, ink, now = Date.now()) {
@@ -339,6 +380,7 @@ export class PartyGame {
     }
     if (!this.deadline || now < this.deadline) return false;
     if (this.stage === 'cue') this.openAnswers(now);
+    else if (this.stage === 'compose' && this.game.id === 'bluff') this.openBluffs(now);
     else if (this.stage === 'compose') this.reveal('Anlatıcı süre içinde cümlelerini gönderemedi.', now);
     else if (this.stage === 'answer') this.reveal('', now);
     else return false;
@@ -449,7 +491,8 @@ export class PartyGame {
     const round = active ? {
       prompt: this.round.prompt, options: this.round.options, topic: this.round.topic, letters: this.round.letters, unit: this.round.unit,
       lead: this.round.lead, grid: this.round.grid, target: this.round.target, ink: this.round.ink?.slice(),
-      chat: this.round.chat?.slice(),
+      chat: this.round.chat?.slice(), card: this.round.card, bluffCount: this.round.bluffs?.size,
+      baitOwners: this.stage === 'result' ? this.round.baitOwners : undefined,
       pattern: this.stage === 'cue' && game === 'memory' ? this.round.pattern : undefined,
       patternLength: this.round.pattern?.length, answerCount: this.answeredCount(), answerTarget: this.answererIds().length,
     } : null;
@@ -467,8 +510,11 @@ export class PartyGame {
       })),
       self: player ? { id, name: player.name, eligible: this.eligible?.has(id), ready: player.ready, balance: player.balance,
         answered: Boolean(ownAnswer), early: Boolean(ownAnswer?.early), answer: ownAnswer?.value, word: game === 'word' ? ownAnswer?.value : undefined,
-        drawPoints: game === 'draw' ? ownAnswer?.award : undefined,
-        secret: this.stage === 'answer' && game === 'draw' && this.round.lead === id ? this.round.secret[0] : undefined } : null,
+        drawPoints: isGuessGame(game) ? ownAnswer?.award : undefined,
+        bluff: game === 'bluff' && active ? this.round.bluffs.get(id) : undefined,
+        ownBait: game === 'bluff' && active ? this.round.baitOwners?.flatMap((owners, index) => owners.includes(id) ? [index] : []) : undefined,
+        blocked: this.stage === 'answer' && game === 'taboo' && this.round.lead === id ? this.round.blocked : undefined,
+        secret: this.stage === 'answer' && isGuessGame(game) && this.round.lead === id ? this.round.secret[0] : undefined } : null,
       result: this.stage === 'result' ? this.result : null,
     };
   }

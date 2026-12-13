@@ -1,14 +1,16 @@
-import { SYMBOLS } from './catalog.mjs?v=4';
-import { answerReceipt, ballotLine, ballotMarkup, nextButtonLabel, personalScore, resultControls, roundChip, roundClock } from './arena.mjs';
+import { SYMBOLS } from './catalog.mjs?v=5';
+import { answerReceipt, ballotLine, ballotMarkup, nextButtonLabel, personalScore, resultControls, roundChip, roundClock } from './arena.mjs?v=5';
 import { bindDrawing, drawingCanvas, paintInk } from './drawing.mjs';
-import { chatLine, chatLog, finishSummary, quizOptions } from './live-ui.mjs?v=4';
-import { GuestRoom, HostRoom, cleanCode, randomId } from './network.mjs?v=4';
+import { MAZE_EXIT, MAZE_START, MAZE_WIDTH, isGuessGame, mazeStep } from './extra-games.mjs';
+import { bluffForm, mazeBoard, mazeControls, tabooCard } from './extra-ui.mjs';
+import { chatLine, chatLog, finishSummary, quizOptions } from './live-ui.mjs?v=5';
+import { GuestRoom, HostRoom, cleanCode, randomId } from './network.mjs?v=5';
 import { QUIZ_TOPICS } from './quiz.mjs';
-import { CHAT_LIMIT } from './rounds.mjs';
-import { ROOM_FEE, creditBounds, gamePool, minPlayers, roomSettings } from './settings.mjs?v=4';
-import { creditResult, describePool, formatNumber, roundLabel, selectionProblem, setupPage, setupSelections, setupSummary, stakeHint } from './setup.mjs?v=4';
-import { setTheme, themeMenu } from './theme.mjs';
-import { brand, esc, gameById, gameCards, gameIcon, home, icon, leaderboard, letters, outcome, pattern, resultRows, symbolButtons } from './ui.mjs?v=4';
+import { CHAT_LIMIT } from './rounds.mjs?v=5';
+import { ROOM_FEE, creditBounds, gamePool, minPlayers, roomSettings } from './settings.mjs?v=5';
+import { creditResult, describePool, formatNumber, roundLabel, selectionProblem, setupPage, setupSelections, setupSummary, stakeHint } from './setup.mjs?v=5';
+import { setTheme, themeMenu } from './theme.mjs?v=5';
+import { brand, esc, gameById, gameCards, gameCover, gameIcon, home, icon, leaderboard, letters, outcome, pattern, resultRows, symbolButtons } from './ui.mjs?v=5';
 
 const main = document.querySelector('#main');
 const header = document.querySelector('#header');
@@ -19,6 +21,7 @@ rootUrl.hash = '';
 
 let page = '';
 let group = 'Tümü';
+let catalogQuery = '';
 let detail = null;
 let host = null;
 let guest = null;
@@ -36,6 +39,7 @@ let reconnecting = false;
 let previousView = '';
 let receivedAt = 0;
 let memoryInput = [];
+let mazePath = [MAZE_START];
 let challengeInput = [];
 let nextNumber = 1;
 let roundAt = 0;
@@ -76,7 +80,7 @@ function show(nextPage, focus = true) {
   page = nextPage;
   previousView = '';
   renderHeader();
-  if (page === 'home') main.innerHTML = home(group);
+  if (page === 'home') main.innerHTML = home(group, catalogQuery);
   if (page === 'detail') renderDetail();
   if (page === 'setup') main.innerHTML = setupPage(settings, openingRoom);
   if (page === 'join') renderJoin();
@@ -99,7 +103,7 @@ function renderHeader() {
 function renderDetail() {
   main.innerHTML = `<div class="site-shell narrow-page">
     <a class="back-link" href="./#oyunlar" data-action="section" data-section="oyunlar">${icon('undo', 18)} Oyun kutusuna dön</a>
-    <section class="entry-card detail-card">${gameIcon(detail)}<h1>${detail.name}</h1>
+    <section class="entry-card detail-card"><div class="detail-picture">${gameCover(detail)}</div><h1>${detail.name}</h1>
       <p class="intro">${detail.description}</p>
       <div class="detail-meta"><span>${icon('people', 18)} ${detail.min}–12 oyuncu</span><span>${icon('clock', 18)} ${detail.span}</span></div>
       <h2>Oyun nasıl oynanır?</h2><p>${detail.rules}</p>
@@ -290,7 +294,7 @@ function connectToRoom(code, name, direct = false) {
       clearTimeout(pendingTimer);
       pending = false;
       main.querySelector('.answer-pending')?.classList.remove('answer-pending');
-      if (state.game === 'draw') {
+      if (isGuessGame(state.game)) {
         const field = document.querySelector('#drawing-guess');
         if (message.ok && field && field.value === sentGuess) field.value = '';
         sentGuess = undefined;
@@ -317,11 +321,12 @@ function connectToRoom(code, name, direct = false) {
 }
 
 function setState(snapshot) {
-  if (snapshot.roundId !== state?.roundId || snapshot.stage !== state?.stage) {
+  if (snapshot.roundId !== state?.roundId || snapshot.stage !== state?.stage || snapshot.round?.card !== state?.round?.card) {
     pending = false;
     sentGuess = undefined;
     clearTimeout(pendingTimer);
     memoryInput = [];
+    mazePath = [MAZE_START];
     challengeInput = [];
     nextNumber = 1;
     countAt = null;
@@ -445,12 +450,15 @@ function hostGame() {
         ${state.round.letters ? letters(state.round.letters) : ''}
         ${state.round.pattern ? pattern(state.round.pattern) : ''}
         ${state.game === 'draw' ? drawingCanvas() : ''}
+        ${state.game === 'maze' ? mazeBoard(state.round.grid) : ''}
+        ${state.game === 'taboo' ? '<p class="intro">Anlatıcıyı dinle, tahminini telefonundan gönder.</p>' : ''}
+        ${state.game === 'bluff' && state.stage === 'compose' ? `<p class="intro">${state.round.bluffCount} oyuncu blöfünü yazdı.</p>` : ''}
         ${state.game === 'vault' ? `<p class="storyteller">Kasa sınırı <strong>${state.round.target} pay</strong></p>` : ''}
         ${lead ? `<p class="storyteller">${state.game === 'draw' ? 'Çizer' : 'Anlatıcı'} <strong>${esc(lead.name)}</strong></p>` : ''}
         ${state.game === 'reaction' && state.stage === 'answer' ? '<span class="go-indicator">Hemen dokun</span>' : ''}
         ${state.stage === 'answer' ? '<p class="progress-text" data-progress></p>' : ''}`}
     </section>
-    <aside class="game-sidebar roster-card arena-race">${state.game === 'draw' ? chatLog(state.round.chat) : ''}<h2>${state.stage === 'result' && state.finalRound ? 'Parti sıralaması' : 'Parti puanı'}</h2>${leaderboard(state.players.filter(player => player.inMatch), true)}
+    <aside class="game-sidebar roster-card arena-race">${isGuessGame(state.game) ? chatLog(state.round.chat) : ''}<h2>${state.stage === 'result' && state.finalRound ? 'Parti sıralaması' : 'Parti puanı'}</h2>${leaderboard(state.players.filter(player => player.inMatch), true)}
       ${state.settings.credits ? `<p class="credit-summary">Havuz <strong>${formatNumber(state.pot)} kredi</strong></p>` : ''}
       <button class="button subtle" data-action="stop-game">Partiyi bitir</button>
     </aside>
@@ -458,7 +466,7 @@ function hostGame() {
 }
 
 function renderPlayer() {
-  const key = `${state.stage}:${state.roundId}:${state.self?.answered}:${state.self?.word}:${reconnecting}`;
+  const key = `${state.stage}:${state.roundId}:${state.self?.answered}:${state.self?.word}:${state.self?.bluff}:${state.round?.card}:${reconnecting}`;
   if (previousView === key && !['lobby', 'finished'].includes(state.stage)) {
     syncBallot();
     updateTimer();
@@ -517,13 +525,19 @@ function playerRound() {
     const next = state.settings.credits && !state.players.find(player => player.id === self.id)?.inMatch ? 'partide' : 'turda';
     return `<h1 id="player-heading" tabindex="-1">Sonraki ${next} oynayabilirsin</h1><p class="intro">Bu tur için ortak ekranı takip edebilirsin.</p>`;
   }
+  if (stage === 'compose' && game === 'bluff') return bluffForm(state);
   if (stage === 'compose') return round.lead === self.id ? composeForm() : `<h1 id="player-heading" tabindex="-1">Anlatıcı cümlelerini yazıyor</h1>
     <p class="intro">${esc(state.players.find(player => player.id === round.lead)?.name)} birazdan üç cümle paylaşacak.</p>`;
-  if (game === 'draw') return drawingRound();
+  if (isGuessGame(game)) return guessingRound();
   if (self.answered && game !== 'word') return answerReceipt(state);
   if (round.lead === self.id) return '<h1 id="player-heading" tabindex="-1">Masa tahmin yapıyor</h1><p class="intro">Oyuncular yalanını bulmaya çalışıyor.</p>';
 
   const heading = `<h1 id="player-heading" tabindex="-1">${esc(round.prompt)}</h1>`;
+  if (game === 'maze') return `${heading}<p class="intro">Bitişik kareye dokun veya yönleri kullan.</p>${mazeBoard(round.grid, mazePath)}${mazeControls()}`;
+  if (game === 'bluff') return `${heading}<p class="intro">Hangisi gerçek cevap?</p><div class="player-options">${round.options.map((option, index) => {
+    const mine = self.ownBait.includes(index);
+    return `<button class="answer-choice" data-action="answer" data-value="${index}" ${mine ? 'disabled' : ''}>${esc(option)}${mine ? '<small>Kendi blöfün</small>' : ''}</button>`;
+  }).join('')}</div>`;
   if (game === 'quiz') return `${heading}${quizOptions(round.options, true)}`;
   if (game === 'reaction') return `${heading}<p class="intro">${stage === 'cue' ? 'Renk değişmeden dokunma.' : 'Yapabildiğin kadar hızlı!'}</p>
     <button class="reaction-pad ${stage === 'answer' ? 'go' : ''}" data-action="react">${stage === 'cue' ? 'Bekle' : 'Dokun'}</button>`;
@@ -556,15 +570,17 @@ function challengeRound() {
     </div><div class="memory-actions"><button class="button secondary" data-action="challenge-undo" disabled>Son seçimi geri al</button><button class="button primary" data-action="challenge-send" disabled>Gönder</button></div>`;
 }
 
-function drawingRound() {
-  const { round, self } = state;
-  const drawing = round.lead === self.id;
-  return `<h1 id="player-heading" tabindex="-1">${drawing ? 'Çizme sırası sende' : 'Çizimde ne var?'}</h1>
-    ${drawing ? `<p class="intro">Çizeceğin kelime <strong class="drawing-secret">${esc(self.secret)}</strong></p>` : ''}
-    ${drawingCanvas(drawing)}
-    ${drawing ? '<button class="button secondary draw-clear" data-action="clear-ink">Çizimi temizle</button>' : ''}
+function guessingRound() {
+  const { game, round, self } = state;
+  const leading = round.lead === self.id;
+  const drawing = game === 'draw';
+  const activity = drawing ? `${leading ? `<p class="intro">Çizeceğin kelime <strong class="drawing-secret">${esc(self.secret)}</strong></p>` : ''}
+    ${drawingCanvas(leading)}${leading ? '<button class="button secondary draw-clear" data-action="clear-ink">Çizimi temizle</button>' : ''}` :
+    leading ? tabooCard(self.secret, self.blocked, round.card) : `<p class="intro">${esc(state.players.find(player => player.id === round.lead)?.name)} kelimeyi sesli anlatıyor.</p>`;
+  return `<h1 id="player-heading" tabindex="-1">${leading ? drawing ? 'Çizme sırası sende' : 'Anlatma sırası sende' : drawing ? 'Çizimde ne var?' : 'Kelimeyi bul'}</h1>
+    ${activity}
     ${chatLog(round.chat)}
-    ${drawing ? '' : self.answered ? `<p class="draw-success">Doğru bildin. <strong>+${self.drawPoints} puan</strong></p>` :
+    ${leading ? '' : self.answered ? `<p class="draw-success">Doğru bildin. <strong>+${self.drawPoints} puan</strong></p>` :
       `<form class="guess-form" id="drawing-form"><label class="sr-only" for="drawing-guess">Tahminin</label><input id="drawing-guess" name="answer" maxlength="64" autocomplete="off" enterkeyhint="send" placeholder="Tahminini yaz" required>
       <button class="button primary" type="submit">Gönder</button></form>`}`;
 }
@@ -575,7 +591,7 @@ function scrollChat() {
 }
 
 function receiveChat({ roundId, entry }) {
-  if (state?.game !== 'draw' || state.stage !== 'answer' || state.roundId !== roundId) return;
+  if (!isGuessGame(state?.game) || state.stage !== 'answer' || state.roundId !== roundId) return;
   state.round.chat.push(entry);
   if (state.round.chat.length > CHAT_LIMIT) state.round.chat.shift();
   const log = main.querySelector('.chat-log');
@@ -585,6 +601,29 @@ function receiveChat({ roundId, entry }) {
   log.insertAdjacentHTML('beforeend', chatLine(entry));
   if (log.children.length > CHAT_LIMIT) log.firstElementChild.remove();
   if (latest) scrollChat();
+}
+
+function moveMaze(next) {
+  const current = mazePath.at(-1);
+  if (state?.game !== 'maze' || state.stage !== 'answer' || state.self.answered || current === MAZE_EXIT) return;
+  if (!mazeStep(state.round.grid, current, next)) {
+    answerStatus('Bu yönde duvar var.');
+    return;
+  }
+  answerStatus('');
+  const prior = mazePath.lastIndexOf(next);
+  if (prior >= 0) mazePath.splice(prior + 1);
+  else mazePath.push(next);
+  for (const button of main.querySelectorAll('[data-action="maze-cell"]')) {
+    const index = Number(button.dataset.value);
+    button.classList.toggle('runner', index === next);
+    button.classList.toggle('trail', mazePath.includes(index));
+    button.disabled = next === MAZE_EXIT || !mazeStep(state.round.grid, next, index);
+  }
+  if (next === MAZE_EXIT) {
+    main.querySelector('[data-action="maze-finish"]').hidden = false;
+    submitAnswer(mazePath);
+  }
 }
 
 function installDrawing() {
@@ -682,7 +721,7 @@ function answerStatus(message) {
 
 function submitAnswer(answer, type = 'answer') {
   if (!guest || !state || pending) return false;
-  if (!guest.transmit(type, { roundId: state.roundId, value: answer })) {
+  if (!guest.transmit(type, { roundId: state.roundId, value: answer, card: type === 'guess' ? state.round.card : undefined })) {
     answerStatus('Bağlantı yok. Yeniden bağlanınca tekrar dene.');
     return false;
   }
@@ -774,7 +813,7 @@ document.addEventListener('click', event => {
     }
     case 'filter':
       group = target.dataset.group;
-      document.querySelector('#game-grid').innerHTML = gameCards(group);
+      document.querySelector('#game-grid').innerHTML = gameCards(group, catalogQuery);
       for (const item of main.querySelectorAll('[data-action="filter"]')) item.setAttribute('aria-pressed', String(item === target));
       break;
     case 'detail': {
@@ -824,6 +863,12 @@ document.addEventListener('click', event => {
       break;
     case 'react': submitAnswer(state.stage === 'cue' ? 'early' : Math.round(performance.now() - roundAt)); break;
     case 'clear-ink': clearDrawing?.(); break;
+    case 'taboo-pass':
+      if (!guest.transmit('taboo-pass', { roundId: state.roundId, card: state.round.card })) answerStatus('Kart değişmedi. Bağlantını kontrol et.');
+      break;
+    case 'maze-cell': moveMaze(Number(value)); break;
+    case 'maze-dir': moveMaze(mazePath.at(-1) + Number(value)); break;
+    case 'maze-finish': submitAnswer(mazePath); break;
     case 'odd': submitAnswer({ index: Number(value), time: Math.round(performance.now() - roundAt) }); break;
     case 'run':
       if (Number(value) !== nextNumber) answerStatus(`Sıradaki sayı ${nextNumber}.`);
@@ -886,6 +931,7 @@ document.addEventListener('submit', event => {
     return;
   }
   if (form.id === 'word-form') submitAnswer(String(data.get('answer')));
+  if (form.id === 'bluff-form') submitAnswer(String(data.get('answer')));
   if (form.id === 'drawing-form') submitAnswer(String(data.get('answer')), 'guess');
   if (form.id === 'estimate-form') {
     const raw = String(data.get('answer')).trim().replace(',', '.');
@@ -896,6 +942,10 @@ document.addEventListener('submit', event => {
 });
 
 document.addEventListener('input', event => {
+  if (event.target.id === 'catalog-query') {
+    catalogQuery = event.target.value;
+    document.querySelector('#game-grid').innerHTML = gameCards(group, catalogQuery);
+  }
   if (event.target.id === 'join-code') event.target.value = cleanCode(event.target.value);
   if (event.target.id === 'player-nickname') nicknameDraft = event.target.value;
   if (page !== 'setup' || openingRoom) return;
@@ -913,6 +963,10 @@ document.addEventListener('change', event => {
 });
 
 document.addEventListener('keydown', event => {
+  if (page === 'player' && state?.game === 'maze' && state.stage === 'answer' && !event.target.matches('input, textarea, select')) {
+    const direction = { ArrowUp: -MAZE_WIDTH, ArrowDown: MAZE_WIDTH, ArrowLeft: -1, ArrowRight: 1 }[event.key];
+    if (direction) { event.preventDefault(); moveMaze(mazePath.at(-1) + direction); }
+  }
   if (event.key !== 'Escape') return;
   const menu = header.querySelector('.theme-menu[open]');
   if (menu) {

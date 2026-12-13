@@ -7,7 +7,7 @@ TOKO PLAY, bir ortak ekran ve herkesin kendi telefonuyla oynanan Türkçe bir mi
 - **Oyuncu sınırı** 2–12. Oyunlar en az iki veya üç oyuncuyla açılır.
 - **Parti süresi** 1–30 tur veya sınırsız. Her turda bir mini oyun oynanır. Sınırsız partiyi moderatör **Partiyi bitir** düğmesiyle kapatır.
 - **Oyun havuzu** elle, kategoriye göre veya tüm oyunlardan hazırlanır. Oyuncular her turda havuzdan çıkan en fazla üç adaya oy verir. Oylar eşitse veya kimse oy kullanmazsa oyun kurayla seçilir. Havuzda tek uygun oyun kalırsa doğrudan o oyun açılır.
-- **Görünüm** ilk ziyarette cihazın temasını izler. Üst menüden açık, koyu veya sistem görünümünü seçebilirsin. Seçim tarayıcıda saklanır.
+- **Görünüm** ilk ziyarette siyah temayla açılır. Üst menüden açık, koyu veya sistem görünümünü seçebilirsin. Seçim tarayıcıda saklanır.
 
 ## Kredi sistemi
 
@@ -15,17 +15,23 @@ Krediler bu odaya özel sanal puanlardır. Her oyuncu ilk katılımda 1.000 kred
 
 Oyuncular giriş tutarını telefonlarından onaylar. Parti başlayınca tutar her oyuncudan bir kez alınır. Parti sonunda toplam puanı en yüksek oyuncuya havuzun %80’i aktarılır, %20’si oda kasasına eklenir. Eşitlikte ödül paylaşılır ve bölünmeyen son krediler eşitlikteki oyuncular arasında kurayla dağıtılır. Tamamlanan tur olmadan parti bitirilirse giriş tutarları iade edilir. Kredili partiye sonradan gelen biri bir sonraki partiyi bekler.
 
-## 16 mini oyun
+## 19 mini oyun
+
+Her oyunun kataloğa özel, kodla çizilmiş bir kapak görseli var. Kapakları kategoriye göre süzebilir veya oyun adına göre arayabilirsin.
 
 - **Bilgi** Bilgi Yarışı, En Yakın, Sıraya Diz
-- **Kelime** Kelime Avı
+- **Kelime** Tabu, Kelime Avı
 - **Hafıza** Hafıza Dizisi, İçinden Say
-- **Hız** Refleks, Sayı Kapmaca, Farklı Olan
-- **Sohbet** İki Doğru Bir Yalan, İkilem, Kim Daha Olası?
+- **Hız** Labirent Yarışı, Refleks, Sayı Kapmaca, Farklı Olan
+- **Sohbet** Blöf Masası, İki Doğru Bir Yalan, İkilem, Kim Daha Olası?
 - **Strateji** Tam Toplam, Taş Kâğıt Makas, Kasa Payı
 - **Çizim** Çiz ve Bul
 
 Tur sonuçları, parti sıralaması ve oda puanları ortak ekranda görünür. Aynı sekmede yeniden katılan oyuncu oda açıksa puanını ve bakiyesini korur. Moderatör ekranı kapanınca oda, puanlar ve krediler sona erer.
+
+- **Tabu** Anlatıcıya bir hedef ve üç yasaklı sözcük verilir. Sesli anlatılan kelimeyi ilk bulan 100, anlatıcı 70 taban puan alır. Anlatıcının iki pas hakkı vardır. Anlatımı duyabileceğiniz bir ortamda oynayın.
+- **Blöf Masası** Herkes sahte bir cevap yazar ve gerçek cevabı seçmeye çalışır. Doğru tercih 60, bir oyuncuyu kendi blöfüne inandırmak 20 taban puandır. [Kutup ayısı sorusunun kaynağı](https://polarbearsinternational.org/news-media/articles/why-polar-bears-have-black-skin/)
+- **Labirent Yarışı** Bitişik karelere dokun, yön düğmelerini veya klavyeyi kullan. Çıkışı bulanlar sürelerine göre puan alır.
 
 ### Bilgi Yarışı, Çiz ve Bul ve puanlar
 

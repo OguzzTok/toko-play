@@ -1,4 +1,10 @@
 export const GAMES = [
+  { id: 'taboo', name: 'Tabu', group: 'Kelime', icon: 'x', tone: 'pink', min: 2,
+    description: 'Kelimeyi sesli anlat. Üç yasaklı kelimeye basmadan arkadaşlarına buldur.', rules: 'Anlatıcı kelimeyi ve üç yasaklı sözcüğü kendi telefonunda görür. Diğerleri tahminini yazar. İlk bilen 100, anlatıcı 70 taban puan alır. Anlatıcı turda en fazla iki kez pas geçebilir. Birbirinizi duyabileceğiniz bir ortamda oynayın.', span: '45 sn' },
+  { id: 'bluff', name: 'Blöf Masası', group: 'Sohbet', icon: 'masks', tone: 'lilac', min: 3,
+    description: 'İnandırıcı bir sahte cevap yaz, sonra gerçek cevabı bul.', rules: 'Önce soruya inandırıcı bir sahte cevap yaz. Sonra gerçek yanıtı ara. Doğru seçim 60, blöfüne inanan her oyuncu 20 taban puan getirir. Toplam 100 ile sınırlıdır.', span: '42 sn' },
+  { id: 'maze', name: 'Labirent Yarışı', group: 'Hız', icon: 'tiles', tone: 'mint', min: 2,
+    description: 'Duvardan duvara dolaşma. Çıkışa giden yolu masadan önce bul.', rules: 'Yön düğmeleriyle, yön tuşlarıyla veya bitişik kareye dokunarak ilerle. Çıkışa ilk ulaşan 100 taban puan kazanır. Diğer tamamlayanlar sürelerine göre puan alır.', span: '30 sn' },
   { id: 'quiz', name: 'Bilgi Yarışı', group: 'Bilgi', icon: 'bulb', tone: 'yellow', min: 2,
     description: 'Konuna oy ver. Dört şıktan doğru olanı hızla bul.', rules: 'Oyuncular tur başında konuya oy verir. Soruyu 18 saniyede yanıtla. Doğru cevap, hızına göre 60–100 taban puanı kazandırır.', span: '18 sn' },
   { id: 'impostor', name: 'İki Doğru Bir Yalan', group: 'Sohbet', icon: 'masks', tone: 'lilac', min: 3,

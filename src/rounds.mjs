@@ -1,9 +1,10 @@
-import { DILEMMAS, DRAW_PROMPTS, ESTIMATES, ORDERS, WHO, WORDS } from './catalog.mjs';
+import { DILEMMAS, DRAW_PROMPTS, ESTIMATES, ORDERS, WHO, WORDS } from './catalog.mjs?v=5';
+import { BLUFF_DECK, TABOO_DECK, makeMaze, validMazePath } from './extra-games.mjs';
 
 export const ANSWER_TIME = { quiz: 18, closest: 22, word: 30, memory: 14, reaction: 5, majority: 16,
-  who: 18, impostor: 20, draw: 50, sort: 24, run: 16, sum: 22, rps: 12, vault: 16, odd: 9, timer: 20 };
+  who: 18, impostor: 20, draw: 50, sort: 24, run: 16, sum: 22, rps: 12, vault: 16, odd: 9, timer: 20, taboo: 45, bluff: 16, maze: 30 };
 
-export const DECKS = { closest: ESTIMATES, word: WORDS, majority: DILEMMAS, who: WHO, sort: ORDERS, draw: DRAW_PROMPTS };
+export const DECKS = { closest: ESTIMATES, word: WORDS, majority: DILEMMAS, who: WHO, sort: ORDERS, draw: DRAW_PROMPTS, taboo: TABOO_DECK, bluff: BLUFF_DECK };
 export const CHAT_LIMIT = 36;
 
 export function timedPoints(game, ms) {
@@ -59,6 +60,12 @@ export function roundFrom(game, entry, index, eligible) {
       return { prompt: 'İki doğru cümle ve bir yalan', options: [], lead: eligible[index % eligible.length].id };
     case 'draw':
       return { prompt: 'Çizimde ne var?', secret: entry, lead: eligible[index % eligible.length].id, ink: [], chat: [] };
+    case 'taboo':
+      return { prompt: 'Anlatıcıyı dinle', secret: [entry[0]], blocked: entry[1], lead: eligible[index % eligible.length].id, chat: [], card: 0 };
+    case 'bluff':
+      return { prompt: entry[0], secret: entry.slice(1), bluffs: new Map() };
+    case 'maze':
+      return { prompt: 'Çıkışı bul', grid: makeMaze(shuffle) };
     case 'sort': {
       const [prompt, ...ordered] = entry;
       const options = shuffle(ordered);
@@ -121,6 +128,8 @@ export function validateAnswer(kind, round, value, age) {
       return distinct(value, 3, round.grid.length) ? accepted(value) : rejected('Tahtadan üç farklı sayı seç.');
     case 'odd':
       return indexIn(value?.index, round.grid.length) && elapsed(value.time, age) ? accepted({ index: value.index, time: value.time }) : rejected();
+    case 'maze':
+      return validMazePath(round.grid, value) ? accepted(Math.max(1, age)) : rejected('Çıkışa giden yolu tamamla.');
     default:
       return indexIn(value, round.options?.length) ? accepted(value) : rejected();
   }
@@ -133,7 +142,7 @@ export function roundScoring(kind, round, answers, guesserCount) {
   const distance = kind === 'timer' ? value => Math.abs(value - target * 1000) : value => Math.abs(value - correct);
   const nearest = kind === 'timer' || kind === 'closest' ? Math.min(Infinity, ...values.map(distance)) : Infinity;
   const fastest = kind === 'odd' ? Math.min(Infinity, ...values.filter(value => value.index === correct).map(value => value.time)) :
-    ['reaction', 'run'].includes(kind) ? Math.min(Infinity, ...values) : Infinity;
+    ['reaction', 'run', 'maze'].includes(kind) ? Math.min(Infinity, ...values) : Infinity;
   const popular = Math.max(0, ...(counts || []));
   const requested = kind === 'vault' ? values.reduce((sum, value) => sum + value + 1, 0) : 0;
   const drawingTotal = kind === 'draw' ? [...answers.values()].reduce((sum, answer) => sum + answer.award, 0) : 0;
@@ -143,6 +152,11 @@ export function roundScoring(kind, round, answers, guesserCount) {
     const value = answer?.value;
     if (id === round.lead && kind === 'impostor') return Math.min(100, values.filter(item => item !== correct).length * 50);
     if (id === round.lead && kind === 'draw') return Math.round(drawingTotal / guesserCount);
+    if (id === round.lead && kind === 'taboo') return values.length ? 70 : 0;
+    if (kind === 'bluff') {
+      const fooled = round.baitOwners.reduce((total, owners, index) => total + (owners.includes(id) ? counts[index] : 0), 0);
+      return Math.min(100, (value === correct ? 60 : 0) + 20 * fooled);
+    }
     if (!answer || answer.early) return 0;
     switch (kind) {
       case 'quiz': return value === correct ? timedPoints('quiz', answer.ms) : 0;
@@ -151,6 +165,7 @@ export function roundScoring(kind, round, answers, guesserCount) {
       case 'word': return Math.min(100, Math.round(value.length * 100 / round.words[0].length));
       case 'memory': return value.every((item, index) => item === round.pattern[index]) ? 100 : 0;
       case 'reaction': case 'run': return value === fastest ? 100 : 0;
+      case 'maze': return Math.max(35, Math.round(100 * fastest / value));
       case 'majority': case 'who': return counts[value] === popular ? 100 : 0;
       case 'sort': return 25 * value.filter((item, index) => item === correct[index]).length;
       case 'sum': return value.reduce((sum, index) => sum + round.grid[index], 0) === target ? 100 : 0;
@@ -163,7 +178,7 @@ export function roundScoring(kind, round, answers, guesserCount) {
       }
       case 'vault': return requested <= target ? (value + 1) * 25 : 0;
       case 'odd': return value.index === correct && value.time === fastest ? 100 : 0;
-      case 'draw': return answer.award;
+      case 'draw': case 'taboo': return answer.award;
     }
   }
 

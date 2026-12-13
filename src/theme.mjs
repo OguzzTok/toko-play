@@ -1,17 +1,17 @@
-import { icon } from './ui.mjs';
+import { icon } from './ui.mjs?v=5';
 
 const systemTheme = matchMedia('(prefers-color-scheme: dark)');
 const choices = [['system', 'Sistem', 'monitor'], ['light', 'Açık', 'sun'], ['dark', 'Koyu', 'moon']];
-let preference = 'system';
+let preference = 'dark';
 try {
   const saved = localStorage.getItem('oyunluk:theme');
   if (choices.some(([id]) => id === saved)) preference = saved;
-} catch { /* Use the current device theme when storage is unavailable. */ }
+} catch { /* Keep the default theme when storage is unavailable. */ }
 
 function applyTheme() {
   const dark = preference === 'dark' || (preference === 'system' && systemTheme.matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-  document.querySelector('meta[name="theme-color"]').content = dark ? '#161b17' : '#faf9f5';
+  document.querySelector('meta[name="theme-color"]').content = dark ? '#0e0e11' : '#faf9f5';
   window.dispatchEvent(new Event('oyunluk:theme'));
 }
 
