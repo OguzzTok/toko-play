@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#0e0e11">
+  <meta name="theme-color" content="#f6efde">
   <script>
     (() => {
       let preference;
       try { preference = localStorage.getItem('oyunluk:theme'); } catch {}
-      const dark = preference === 'system' ? matchMedia('(prefers-color-scheme: dark)').matches : preference !== 'light';
+      const dark = preference === 'system' ? matchMedia('(prefers-color-scheme: dark)').matches : preference === 'dark';
       document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-      document.querySelector('meta[name="theme-color"]').content = dark ? '#0e0e11' : '#faf9f5';
+      document.querySelector('meta[name="theme-color"]').content = dark ? '#102330' : '#f6efde';
     })();
   </script>
   <meta name="description" content="TOKO PLAY, bir ekran ve herkesin kendi telefonuyla oynanan mini oyun masası.">
@@ -22,12 +22,15 @@
   <link rel="stylesheet" href="./assets/style.css">
   <link rel="stylesheet" href="./assets/room.css">
   <link rel="stylesheet" href="./assets/arena.css?v=4">
-  <link rel="stylesheet" href="./assets/posters.css">
+  <link rel="stylesheet" href="./assets/posters.css?v=11">
   <link rel="stylesheet" href="./assets/guides.css">
-  <link rel="stylesheet" href="./assets/rail.css">
+  <link rel="stylesheet" href="./assets/print.css?v=11">
+  <link rel="stylesheet" href="./assets/members.css">
+  <link rel="stylesheet" href="./assets/house.css?v=11">
+  <link rel="stylesheet" href="./assets/playbill.css?v=11">
   <script defer src="./assets/vendor/peerjs.min.js"></script>
   <script defer src="./assets/vendor/qrcode.js"></script>
-  <script type="module" src="./src/app.mjs?v=7"></script>
+  <script type="module" src="./src/app.mjs?v=11"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">İçeriğe geç</a>

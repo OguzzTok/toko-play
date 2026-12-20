@@ -36,52 +36,6 @@
 .guide-steps li { padding-left: 3px; line-height: 1.48; }
 .guide-steps li::marker { color: var(--green); font-weight: 750; }
 
-.signal-terminal { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
-.signal-terminal > span, .signal-options label > span {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  min-height: 44px;
-  padding: 7px 11px;
-  border: 1px solid var(--line);
-  border-radius: 7px;
-  background: var(--paper);
-  color: var(--ink);
-}
-.relay-dot { width: 9px; height: 9px; flex: none; border-radius: 50%; background: #bf785c; }
-.relay-1 { background: #6195b5; }
-.relay-2 { background: #a5a2ab; }
-
-.role-card { margin: 12px 0; padding: 11px 13px; border: 1px solid #4e7576; border-radius: 8px; color: #f4eee6; background: #233437; }
-.role-card.role-jammer { border-color: #966050; background: #422c2b; }
-.role-card.role-watcher { border-color: #5e7797; background: #283648; }
-.role-card p { margin: 0 0 3px; font-size: .83rem; }
-.role-card strong { display: block; margin-bottom: 4px; font-size: 1.3rem; }
-.role-card small { display: block; font-size: .88rem; line-height: 1.4; }
-.signal-feedback { margin: 12px 0; padding: 9px 11px; border: 1px solid var(--line); border-radius: 7px; background: var(--leaf); line-height: 1.4; }
-.signal-feedback svg { margin-right: 3px; vertical-align: text-bottom; }
-.signal-clue { border-color: var(--line-dark); }
-.signal-options { display: flex; flex-wrap: wrap; gap: 7px; min-inline-size: 0; margin: 0; padding: 0; border: 0; }
-.signal-options legend { margin-bottom: 7px; font-weight: 750; }
-.signal-options label, .stack-form .signal-options label { position: relative; flex: 1 1 76px; margin: 0; cursor: pointer; }
-.signal-options input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; opacity: 0; cursor: pointer; }
-.signal-options input:checked + span { border-color: var(--green); background: var(--leaf); box-shadow: inset 0 0 0 1px var(--green); }
-.signal-options input:focus-visible + span { outline: 2px solid var(--green); outline-offset: 2px; }
-.signal-options label:hover > span { border-color: var(--line-dark); }
-.signal-evidence { margin: 13px 0; }
-.signal-evidence h2 { margin: 0 0 6px; font-size: 1rem; }
-.signal-empty { color: var(--muted); }
-.signal-reports { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 182px), 1fr)); gap: 5px; margin: 0; padding: 0; list-style: none; }
-.signal-reports li { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 6px; background: var(--page); font-size: .86rem; }
-.signal-reports strong { white-space: nowrap; }
-.signal-reports .bad { color: #852f27; }
-.signal-reports .safe { color: #225c4f; }
-[data-theme="dark"] .signal-reports .bad { color: #f1af9b; }
-[data-theme="dark"] .signal-reports .safe { color: #a3d2c1; }
-.signal-outcome p { margin: 0 0 6px; }
-.signal-outcome p:last-child { margin-bottom: 0; }
-
 @media (max-width: 650px) {
   .poster-copy { padding: 8px; gap: 6px; }
   .poster-description, .poster-meta, .poster-guide { font-size: .79rem; }

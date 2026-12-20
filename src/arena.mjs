@@ -1,7 +1,4 @@
-import { QUIZ_TOPICS } from './quiz.mjs';
-import { esc, gameById, gameIcon, icon } from './ui.mjs?v=7';
-
-const TOPIC_NAMES = { random: 'Rastgele', ...Object.fromEntries(QUIZ_TOPICS.map(topic => [topic.id, topic.name])) };
+import { esc, gameById, gameCover, icon } from './ui.mjs';
 
 export function roundClock(state) {
   if (state.remaining === null) return '';
@@ -9,26 +6,26 @@ export function roundClock(state) {
     <span class="clock-track" aria-hidden="true"><span data-clock-fill></span></span></span>`;
 }
 
-export function roundChip(state) {
-  return state.finalRound ? '<span class="round-chip">Final · Taban puan ×1,5</span>' : '';
-}
-
 export function ballotMarkup(state, canVote = false) {
   const ballot = state.ballot;
   if (!ballot?.choices.length) return '';
-  const topics = state.stage === 'quiz-topic';
-  const single = !topics && ballot.choices.length === 1;
+  const single = ballot.choices.length === 1;
   const shared = state.self === null && state.stage === 'game-vote';
-  return `<div class="arena-ballot ${topics ? 'topics-ballot' : ''} ${single ? 'single-ballot' : ''} ${shared ? 'shared-ballot' : ''}" role="group" aria-label="${topics ? 'Bilgi yarışı konuları' : 'Oyun adayları'}">
-    ${ballot.choices.map(choice => {
-      const game = topics ? null : gameById(choice);
-      const name = game ? game.name : TOPIC_NAMES[choice];
-      const logo = game ? gameIcon(game) : '';
-      const choiceCount = single ? '' : `<small data-vote-count="${choice}">${ballot.counts[choice]} oy</small>`;
-      const body = `${logo}<span><strong>${esc(name)}</strong>${shared ? `<small>${esc(game.description)}</small>` : ''}${choiceCount}</span>`;
-      return canVote && !single ? `<button type="button" class="arena-option" data-action="cast-vote" data-value="${choice}" aria-pressed="${ballot.ownVote === choice}" ${ballot.ownReady ? 'disabled' : ''}>${body}<span class="vote-check">${icon('check', 16)}</span></button>` :
-        `<div class="arena-option">${body}${shared ? `<span class="vote-track" aria-hidden="true"><span style="width:${100 * ballot.counts[choice] / Math.max(1, ballot.target)}%"></span></span>` : ''}</div>`;
-    }).join('')}
+  return `<div class="arena-ballot ${single ? 'single-ballot' : ''} ${shared ? 'shared-ballot' : ''}" role="group" aria-label="Oyun adayları">
+    ${ballot.choices
+      .map((choice) => {
+        const game = gameById(choice);
+        const name = game.name;
+        const logo = game ? `<span class="ballot-cover">${gameCover(game)}</span>` : '';
+        const choiceCount = single
+          ? ''
+          : `<small data-vote-count="${choice}">${ballot.counts[choice]} oy</small>`;
+        const body = `${logo}<span><strong>${esc(name)}</strong>${choiceCount}</span>`;
+        return canVote && !single
+          ? `<button type="button" class="arena-option" data-action="cast-vote" data-value="${choice}" aria-pressed="${ballot.ownVote === choice}" ${ballot.ownReady ? 'disabled' : ''}>${body}<span class="vote-check">${icon('check', 16)}</span></button>`
+          : `<div class="arena-option">${body}${shared ? `<span class="vote-track" aria-hidden="true"><span style="width:${(100 * ballot.counts[choice]) / Math.max(1, ballot.target)}%"></span></span>` : ''}</div>`;
+      })
+      .join('')}
   </div>`;
 }
 
@@ -55,34 +52,24 @@ export function nextButtonLabel(state) {
   return state.finalRound ? 'Sıralamaya geç' : 'Sonraki tur';
 }
 
-function submittedValue(state) {
-  const { game, self, round } = state;
-  if (Number.isInteger(self.answer) && round.options?.[self.answer]) return round.options[self.answer];
-  if (game === 'closest') return `${new Intl.NumberFormat('tr-TR').format(self.answer)} ${round.unit}`;
-  if (['run', 'timer', 'maze'].includes(game)) return `${self.answer} ms`;
-  if (game === 'sort') return self.answer.map(index => round.options[index]).join(' → ');
-  if (game === 'sum') return self.answer.map(index => round.grid[index]).join(' + ');
-  return '';
-}
-
-export function answerReceipt(state) {
-  const submitted = submittedValue(state);
-  return `<h1 id="player-heading" tabindex="-1">Cevabın alındı</h1><div class="answer-receipt" role="status">
-    <span class="receipt-mark">${icon('check', 23)}</span><div><strong>${submitted ? esc(submitted) : 'Hamlen kaydedildi'}</strong>
-    <small>Seçimin kilitlendi. Sonuç tur bitince açılacak.</small></div></div>`;
-}
-
 export function personalScore(state, row) {
   if (!row) return '';
-  const own = state.players.find(player => player.id === row.id);
-  const matchScores = state.players.filter(player => player.inMatch).map(player => player.gameScore);
+  const own = state.players.find((player) => player.id === row.id);
+  const matchScores = state.players.filter((player) => player.inMatch).map((player) => player.gameScore);
   const best = Math.max(0, ...matchScores);
   const gap = best - own.gameScore;
-  const lead = matchScores.filter(score => score === best).length > 1 ? 'Liderliği paylaşıyorsun' : 'Liderlik sende';
-  const move = row.rankChange > 0 ? `${row.rankChange} sıra yükseldin` : row.rankChange < 0 ? `${-row.rankChange} sıra geriledin` : `${row.rank}. sıra`;
-  const title = row.points ? (['quiz', 'draw', 'taboo', 'memory', 'impostor'].includes(state.game) && row.value !== undefined ? 'Doğru bildin' : 'Puan kazandın') : 'Bu tur puan yok';
-  return `<div class="score-receipt ${row.points ? 'score-hit' : ''}">
-    <div class="score-main"><strong class="score-gain">+${row.points}</strong><span><b>${title}</b><small>${row.base} taban${row.bonus ? ` · +${row.bonus} seri` : ''}${row.finalBonus ? ` · +${row.finalBonus} final` : ''}</small></span></div>
-    <div class="score-context"><span>${move}</span><span>${own.gameScore} toplam</span>${gap ? `<span>Lidere ${gap} puan</span>` : own.gameScore ? `<span>${lead}</span>` : ''}</div>
+  const lead =
+    matchScores.filter((score) => score === best).length > 1 ? 'Liderliği paylaşıyorsun' : 'Liderlik sende';
+  const title = gap ? `Lidere ${gap} puan` : own.gameScore ? lead : 'Puan yok';
+  const details = [
+    row.bonus ? `+${row.bonus} seri` : '',
+    row.finalBonus ? `+${row.finalBonus} final` : '',
+  ].filter(Boolean);
+  return `<div class="score-ticket ${row.points ? 'score-hit' : ''}">
+    <div><b>+${row.points}</b><small>puan</small></div>
+    <div><strong>${title}</strong>
+      <span>${row.rank}. sıra · ${own.gameScore} toplam</span>
+      ${details.length ? `<small>${row.base} taban · ${details.join(' · ')}</small>` : ''}
+    </div>
   </div>`;
 }

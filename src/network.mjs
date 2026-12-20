@@ -1,19 +1,27 @@
+import { guestName, nameProblem } from './names.mjs';
 import { PEER_OPTIONS } from './config.mjs';
-import { PartyGame } from './game.mjs?v=7';
+import { PartyGame } from './game.mjs';
 
-const VERSION = 7;
+const VERSION = 11;
 const CODE_LETTERS = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
 
 export function randomId() {
-  return [...crypto.getRandomValues(new Uint8Array(16))].map(byte => byte.toString(16).padStart(2, '0')).join('');
+  return [...crypto.getRandomValues(new Uint8Array(16))]
+    .map((byte) => byte.toString(16).padStart(2, '0'))
+    .join('');
 }
 
 export function cleanCode(value) {
-  return value.toUpperCase().replace(/[^23456789ABCDEFGHJKMNPQRSTUVWXYZ]/g, '').slice(0, 6);
+  return value
+    .toUpperCase()
+    .replace(/[^23456789ABCDEFGHJKMNPQRSTUVWXYZ]/g, '')
+    .slice(0, 6);
 }
 
 function randomCode() {
-  return [...crypto.getRandomValues(new Uint8Array(6))].map(byte => CODE_LETTERS[byte % CODE_LETTERS.length]).join('');
+  return [...crypto.getRandomValues(new Uint8Array(6))]
+    .map((byte) => CODE_LETTERS[byte % CODE_LETTERS.length])
+    .join('');
 }
 
 function peerId(code) {
@@ -30,26 +38,30 @@ function send(connection, type, content) {
 
 function connectionText(error) {
   switch (error?.type) {
-    case 'peer-unavailable': return 'Oda bulunamadı. Kodu ve moderatör ekranını kontrol et.';
-    case 'browser-incompatible': return 'Bu tarayıcı cihaz bağlantısını desteklemiyor. Güncel Safari, Chrome, Firefox veya Edge’i dene.';
-    default: return 'Bağlantı kurulamadı. İnternet bağlantını kontrol edip tekrar dene.';
+    case 'peer-unavailable':
+      return 'Oda bulunamadı. Kodu ve moderatör ekranını kontrol et.';
+    case 'browser-incompatible':
+      return 'Bu tarayıcı cihaz bağlantısını desteklemiyor. Güncel Safari, Chrome, Firefox veya Edge’i dene.';
+    default:
+      return 'Bağlantı kurulamadı. İnternet bağlantını kontrol edip tekrar dene.';
   }
 }
 
-function validNickname(value) {
-  const name = typeof value === 'string' ? value.replace(/[\x00-\x1f\x7f]/g, '').trim() : '';
-  return name && name.length <= 22 ? name : '';
+// Tell the old tab why it was disconnected before closing the data channel.
+// A bare close would trigger its automatic reconnect loop.
+function dismiss(connection, error) {
+  if (!connection) return;
+  send(connection, 'rejected', { error });
+  setTimeout(() => connection.close(), 300);
 }
 
 export class HostRoom {
-  constructor(settings, { onState, onError, onReady, onSignal, onInk, onChat }) {
+  constructor(settings, { onState, onError, onReady, onSignal }) {
     this.settings = settings;
     this.onState = onState;
     this.onError = onError;
     this.onReady = onReady;
     this.onSignal = onSignal;
-    this.onInk = onInk;
-    this.onChat = onChat;
     this.members = new Map();
     this.connections = new Set();
     this.attempts = 0;
@@ -86,9 +98,9 @@ export class HostRoom {
       this.publish();
     });
 
-    peer.on('connection', connection => this.accept(connection));
+    peer.on('connection', (connection) => this.accept(connection));
     peer.on('disconnected', () => this.reconnect());
-    peer.on('error', error => {
+    peer.on('error', (error) => {
       if (this.stopped || this.peer !== peer) return;
       if (this.game) {
         if (peer.disconnected) this.reconnect();
@@ -133,15 +145,14 @@ export class HostRoom {
       remove();
       connection.close();
     });
-    connection.on('data', message => {
+    connection.on('data', (message) => {
       if (this.stopped || !message || typeof message !== 'object' || message.v !== VERSION) return;
       if (!member) {
         if (message.type !== 'hello') return;
         clearTimeout(handshake);
         const response = this.register(connection, message);
         if (typeof response === 'string') {
-          send(connection, 'rejected', { error: response });
-          setTimeout(() => connection.close(), 300);
+          dismiss(connection, response);
           return;
         }
         member = response;
@@ -158,6 +169,8 @@ export class HostRoom {
         const outcome = this.game.submit(member.id, message.roundId, message.value);
         send(connection, 'ack', { roundId: message.roundId, ...outcome });
         if (outcome.ok) this.publish();
+      } else if (message.type === 'choose-side') {
+        if (this.game.setTeam(member.id, message.team)) this.publish();
       } else if (message.type === 'ready') {
         if (this.game.setReady(member.id, message.ready)) this.publish();
       } else if (message.type === 'vote') {
@@ -165,39 +178,52 @@ export class HostRoom {
       } else if (message.type === 'next-ready') {
         if (this.game.markNext(member.id, message.roundId)) this.publish();
       } else if (message.type === 'nickname') {
-        const name = validNickname(message.name);
-        if (name && this.game.changeName(member.id, name)) this.publish();
-        else send(connection, 'nickname-error', { error: name ? 'Takma adını lobide değiştirebilirsin.' : '1 ile 22 karakter arasında bir takma ad gir.' });
-      } else if (message.type === 'draw') {
-        const ink = this.game.draw(member.id, message.roundId, message.ink);
-        if (ink !== undefined) this.broadcast('ink', { roundId: message.roundId, ink }, this.onInk);
-      } else if (message.type === 'taboo-pass') {
-        if (this.game.passTaboo(member.id, message.roundId, message.card)) this.publish();
-      } else if (message.type === 'guess') {
-        const { entry, ...outcome } = this.game.guess(member.id, message.roundId, message.value, Date.now(), message.card);
-        send(connection, 'ack', { roundId: message.roundId, ...outcome });
-        if (entry) this.broadcast('chat', { roundId: message.roundId, entry }, this.onChat);
-        if (outcome.solved) this.publish();
+        const error = this.rename(member.id, message.name);
+        if (error) send(connection, 'nickname-error', { error });
       }
     });
   }
 
   register(connection, { token, name }) {
-    if (typeof token !== 'string' || !/^[a-f0-9]{32}$/.test(token) || typeof name !== 'string') return 'Katılım bilgileri eksik.';
-    const cleanName = validNickname(name);
-    if (!cleanName) return '1 ile 22 karakter arasında bir takma ad gir.';
+    if (typeof token !== 'string' || !/^[a-f0-9]{32}$/.test(token) || typeof name !== 'string')
+      return 'Katılım bilgileri eksik.';
     let member = this.members.get(token);
-    const priorConnection = member?.connection;
-    if (!priorConnection?.open && !this.game.canJoin(member?.id)) return 'Bu oda dolu. Bir oyuncunun ayrılmasını bekle.';
+    if (!this.game.canJoin(member?.id)) return 'Bu oda dolu. Bir oyuncunun ayrılmasını bekle.';
     if (!member) {
-      if (this.members.size >= 60) return 'Oda oyuncu sınırına ulaştı. Moderatör yeni bir oda açabilir.';
-      member = { id: randomId(), connection };
+      if (this.members.size >= 60) return 'Moderatör lobiden çevrimdışı oyuncuları çıkarıp yer açabilir.';
+      if (name === '') name = guestName(this.game.players);
+      const error = nameProblem(this.game.players, name);
+      if (error) return error;
+      member = { id: randomId() };
       this.members.set(token, member);
     }
+    const priorConnection = member.connection;
     member.connection = connection;
-    priorConnection?.close();
-    this.game.addPlayer(member.id, cleanName);
+    dismiss(priorConnection, 'Bu oyuncu başka bir sekmede masaya döndü.');
+    this.game.addPlayer(member.id, name);
     return member;
+  }
+
+  rename(id, name) {
+    const error = nameProblem(this.game.players, name, id);
+    if (error) return error;
+    if (!this.game.changeName(id, name)) return 'Sadece lobideki bağlı oyuncuların adı değişebilir.';
+    this.publish();
+    return '';
+  }
+
+  removePlayer(id) {
+    for (const [token, member] of this.members) {
+      if (member.id !== id) continue;
+      if (!this.game.removePlayer(id)) return false;
+      this.members.delete(token);
+      const connection = member.connection;
+      member.connection = null;
+      dismiss(connection, 'Moderatör seni odadan çıkardı.');
+      this.publish();
+      return true;
+    }
+    return false;
   }
 
   publish() {
@@ -205,16 +231,13 @@ export class HostRoom {
     clearTimeout(this.timer);
     const now = Date.now();
     this.game.tick(now);
-    if (this.game.deadline) this.timer = setTimeout(() => this.publish(), Math.max(0, this.game.deadline - Date.now()));
+    if (this.game.deadline)
+      this.timer = setTimeout(() => this.publish(), Math.max(0, this.game.deadline - Date.now()));
     this.onState(this.game.snapshot(null, now));
     for (const member of this.members.values()) {
-      if (member.connection?.open) send(member.connection, 'state', { state: this.game.snapshot(member.id, now) });
+      if (member.connection?.open)
+        send(member.connection, 'state', { state: this.game.snapshot(member.id, now) });
     }
-  }
-
-  broadcast(type, message, onEvent) {
-    onEvent(message);
-    for (const member of this.members.values()) send(member.connection, type, message);
   }
 
   close() {
@@ -258,9 +281,16 @@ export class GuestRoom {
         this.events.onError(error);
       }
     };
-    this.timeout = setTimeout(() => fail(this.joined ? 'Moderatöre yeniden ulaşılamadı. Odaya tekrar katılmayı dene.' :
-      'Oda yanıt vermedi. Moderatörün ekranı açıkken tekrar dene.'), 10000);
-    peer.on('error', error => {
+    this.timeout = setTimeout(
+      () =>
+        fail(
+          this.joined
+            ? 'Moderatöre yeniden ulaşılamadı. Odaya tekrar katılmayı dene.'
+            : 'Oda yanıt vermedi. Moderatörün ekranı açıkken tekrar dene.',
+        ),
+      10000,
+    );
+    peer.on('error', (error) => {
       if (this.connection?.open) return;
       fail(connectionText(error), error.type === 'browser-incompatible');
     });
@@ -282,7 +312,7 @@ export class GuestRoom {
         if (accepted && this.joined) this.restart(peer);
         else fail('Cihazlar birbirine bağlanamadı. Aynı Wi‑Fi ağına bağlanıp tekrar dene.');
       });
-      connection.on('data', message => {
+      connection.on('data', (message) => {
         if (this.stopped || this.peer !== peer || message?.v !== VERSION) return;
         if (message.type === 'rejected') fail(message.error, true);
         if (message.type === 'joined') {
@@ -293,8 +323,6 @@ export class GuestRoom {
         if (!accepted) return;
         if (message.type === 'state') this.events.onState(message.state);
         if (message.type === 'ack') this.events.onAck(message);
-        if (message.type === 'ink') this.events.onInk(message);
-        if (message.type === 'chat') this.events.onChat(message);
         if (message.type === 'nickname-error') this.events.onNicknameError(message.error);
         if (message.type === 'ended') fail('Moderatör odayı kapattı.', true);
       });

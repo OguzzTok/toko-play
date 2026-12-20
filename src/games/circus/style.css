@@ -1,0 +1,273 @@
+.ac-team0 {
+  --crew: #cd441e;
+}
+.ac-team1 {
+  --crew: #377ad5;
+}
+.ac-phone {
+  max-width: min(100%, 62svh);
+  margin: auto;
+}
+.ac-header,
+.ac-scores {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+.ac-header {
+  margin-bottom: 12px;
+}
+.ac-header b {
+  font-size: 0.92rem;
+  color: var(--green);
+}
+.ac-header #player-heading {
+  margin: 0;
+  font: italic 900 clamp(1.28rem, 6vw, 1.88rem)/1.14 var(--display);
+  letter-spacing: -0.04em;
+}
+.ac-twins {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.ac-ring {
+  position: relative;
+  aspect-ratio: 1.1;
+  border: 3px solid #7e381d;
+  outline: 1px solid #f3b055;
+  outline-offset: -4px;
+  border-radius: 48% 48% 5px 5px / 13% 13% 5px 5px;
+  overflow: hidden;
+  box-shadow: 0 4px #542216;
+  container-type: inline-size;
+  isolation: isolate;
+  color: #fff0cb;
+}
+.ac-ring:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('../../../assets/grain.svg');
+  pointer-events: none;
+}
+.ac-canopy {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ac-track {
+  position: absolute;
+  inset: 16% 7% 6%;
+}
+.ac-cat {
+  width: 20%;
+  position: absolute;
+  transform-origin: 0 0;
+  transform: translate(-50%, -87%);
+  filter: drop-shadow(0 5px 2px #0003);
+}
+.ac-net,
+.ac-goal {
+  position: absolute;
+  top: 81%;
+  height: 13%;
+  border-radius: 0 0 50% 50%;
+}
+.ac-net {
+  border: 3px solid #f9e6b7;
+  border-top: 0;
+  background:
+    repeating-linear-gradient(45deg, #fff2c998 0 2px, transparent 2px 8px),
+    repeating-linear-gradient(-45deg, #fff2c998 0 2px, transparent 2px 8px), var(--crew);
+}
+.ac-net i {
+  display: block;
+  position: absolute;
+  top: -7px;
+  width: 5cqw;
+  aspect-ratio: 1;
+  border: 2px solid #ffedbd;
+  border-radius: 50%;
+  background: var(--crew);
+  transform: translateX(-50%);
+}
+.ac-net i:first-child {
+  left: 0;
+}
+.ac-net i:last-child {
+  left: 100%;
+}
+.ac-net i.ac-yours {
+  background: #ffd058;
+  box-shadow:
+    0 0 0 3px #9c4c18,
+    0 0 16px #ffc240;
+}
+.ac-net.ac-good {
+  background-color: #319262;
+  box-shadow: 0 0 12px #52dc95;
+}
+.ac-goal {
+  top: 68%;
+  height: 31%;
+  border: 2px dashed #ffcd69;
+  background: #ffbc4017;
+  border-radius: 6px;
+}
+.ac-flash,
+.ac-wind {
+  position: absolute;
+  top: 38%;
+  text-align: center;
+  width: 100%;
+  font: italic 900 11cqw var(--display);
+  text-shadow: 0 3px #792c15;
+  color: #ffe699;
+}
+.ac-wind {
+  font: normal 15cqw Arial;
+}
+.ac-console {
+  padding: 10px 4% 0;
+  text-align: center;
+}
+.ac-console span {
+  display: block;
+  font-size: 0.86rem;
+  font-weight: 760;
+  margin: 0 0 9px;
+}
+.ac-console input {
+  appearance: none;
+  display: block;
+  margin: 0;
+  width: 100%;
+  height: 56px;
+  cursor: ew-resize;
+  background: transparent;
+  touch-action: none;
+}
+.ac-console input::-webkit-slider-runnable-track {
+  height: 8px;
+  background: repeating-linear-gradient(118deg, #c38441 0 4px, #7b391c 4px 7px);
+  border-radius: 5px;
+}
+.ac-console input::-webkit-slider-thumb {
+  appearance: none;
+  width: 36px;
+  height: 36px;
+  margin-top: -14px;
+  background: radial-gradient(circle at 35% 28%, #ffedbc, #ffc54c 40%, #c77822 82%);
+  border-radius: 50%;
+  border: 3px solid #914723;
+  box-shadow: 0 3px #753816;
+}
+.ac-console input::-moz-range-track {
+  background: #b9773c;
+  height: 8px;
+}
+.ac-console input::-moz-range-thumb {
+  width: 33px;
+  height: 33px;
+  border-radius: 50%;
+  background: #ffc54c;
+  border: 3px solid #914723;
+}
+.ac-scores {
+  border-top: 1px dashed var(--line-dark);
+  padding-top: 14px;
+  justify-content: space-around;
+  font: 900 1.25rem var(--display);
+}
+.ac-scores span {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.ac-scores span:last-child {
+  flex-direction: row-reverse;
+}
+.ac-scores b {
+  display: inline-block;
+  min-width: 2em;
+  border-radius: 50px;
+  padding: 3px 10px;
+  text-align: center;
+  background: var(--crew);
+  color: white;
+}
+.ac-scores i {
+  font-style: normal;
+  color: var(--green);
+}
+.ac-twins + .ac-scores {
+  margin-top: 16px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ac-saved .ac-cat {
+    animation: ac-bounce 0.95s ease-in-out both;
+  }
+  .ac-saved .ac-net {
+    animation: ac-stretch 0.42s ease-out;
+  }
+  .ac-fell .ac-cat {
+    animation: ac-fall 0.52s ease-in both;
+  }
+  .ac-flash {
+    animation: ac-award 0.42s ease-out 0.24s both;
+  }
+  .ac-net {
+    transition:
+      left 0.08s linear,
+      width 0.08s linear;
+  }
+}
+@keyframes ac-award {
+  from {
+    opacity: 0.2;
+    scale: 0.5;
+    rotate: -12deg;
+  }
+}
+@keyframes ac-bounce {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  15% {
+    translate: 0 13%;
+  }
+  56% {
+    translate: 0 -67%;
+  }
+}
+@keyframes ac-stretch {
+  35% {
+    scale: 1 1.85;
+  }
+}
+@keyframes ac-fall {
+  to {
+    translate: 0 217%;
+    opacity: 0;
+  }
+}
+
+.ac-phone .ac-track {
+  touch-action: none;
+  cursor: ew-resize;
+}
+.ac-last {
+  display: flex;
+  justify-content: space-around;
+  gap: 10px;
+  font-size: clamp(0.76rem, 3.9vw, 1.32rem);
+  letter-spacing: 1px;
+  margin: 12px auto;
+}
+.ac-last b {
+  color: var(--crew);
+}

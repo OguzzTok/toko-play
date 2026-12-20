@@ -1,17 +1,23 @@
-import { icon } from './ui.mjs?v=7';
+import { icon } from './ui.mjs';
 
 const systemTheme = matchMedia('(prefers-color-scheme: dark)');
-const choices = [['system', 'Sistem', 'monitor'], ['light', 'Açık', 'sun'], ['dark', 'Koyu', 'moon']];
-let preference = 'dark';
+const choices = [
+  ['system', 'Sistem', 'monitor'],
+  ['light', 'Açık', 'sun'],
+  ['dark', 'Koyu', 'moon'],
+];
+let preference = 'light';
 try {
   const saved = localStorage.getItem('oyunluk:theme');
   if (choices.some(([id]) => id === saved)) preference = saved;
-} catch { /* Keep the default theme when storage is unavailable. */ }
+} catch {
+  /* Keep the default theme when storage is unavailable. */
+}
 
 function applyTheme() {
   const dark = preference === 'dark' || (preference === 'system' && systemTheme.matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-  document.querySelector('meta[name="theme-color"]').content = dark ? '#0e0e11' : '#faf9f5';
+  document.querySelector('meta[name="theme-color"]').content = dark ? '#102330' : '#f6efde';
   window.dispatchEvent(new Event('oyunluk:theme'));
 }
 
@@ -20,7 +26,11 @@ systemTheme.addEventListener('change', applyTheme);
 export function setTheme(next) {
   if (!choices.some(([id]) => id === next)) return;
   preference = next;
-  try { localStorage.setItem('oyunluk:theme', next); } catch { /* The setting still applies to this page. */ }
+  try {
+    localStorage.setItem('oyunluk:theme', next);
+  } catch {
+    /* The setting still applies to this page. */
+  }
   applyTheme();
 }
 

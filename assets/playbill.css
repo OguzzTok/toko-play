@@ -1,0 +1,336 @@
+/* Two poster sheets, six prints and four prints, respectively. */
+:is(.poster-captain, .poster-circus, .poster-auction, .poster-garden, .poster-pact, .poster-ink) {
+  background-image: url('./covers/fair.webp');
+  background-size: 200% 300%;
+}
+.poster-circus {
+  background-position: 100% 0;
+}
+.poster-auction {
+  background-position: 0 50%;
+}
+.poster-garden {
+  background-position: 100% 50%;
+}
+.poster-pact {
+  background-position: 0 100%;
+}
+.poster-ink {
+  background-position: 100% 100%;
+}
+:is(.poster-mirror, .poster-escape, .poster-echo, .poster-orbit) {
+  background-image: url('./covers/midnight.webp');
+}
+.poster-escape {
+  background-position: 100% 0;
+}
+.poster-echo {
+  background-position: 0 100%;
+}
+.poster-orbit {
+  background-position: 100% 100%;
+}
+@media (min-width: 1030px) {
+  .catalog .game-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .catalog .poster-copy > strong {
+    font-size: clamp(1.06rem, 1.54vw, 1.36rem);
+  }
+}
+.bill-tabs {
+  display: flex;
+  gap: clamp(14px, 2vw, 27px);
+  align-items: center;
+  overflow: auto;
+  scrollbar-width: none;
+}
+.bill-tabs button {
+  flex: none;
+  padding: 8px 0;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  font-weight: 750;
+  font-size: 0.94rem;
+}
+.bill-tabs [aria-pressed='true'] {
+  border-color: var(--green);
+  color: var(--green);
+}
+.catalog-head {
+  flex-wrap: wrap;
+}
+.boxoffice {
+  padding-top: 24px;
+  padding-bottom: 16px;
+}
+.box-title h1 {
+  font-size: clamp(1.7rem, 3.25vw, 2.65rem);
+}
+.box-foot {
+  margin-top: 8px;
+}
+.box-foot div {
+  display: flex;
+  gap: 18px;
+}
+.handbill {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px 2.6%;
+  margin: 18px auto 12px;
+  max-width: 920px;
+}
+.handbill button {
+  padding: 5px 5px 9px;
+  transform: rotate(calc(var(--rot) * 0.48));
+}
+.handbill button[aria-pressed='false'] {
+  transform: none;
+  filter: grayscale(0.85) brightness(0.68);
+}
+.bill-pic {
+  aspect-ratio: 1.9;
+}
+.bill-pic .cover-image {
+  width: 100%;
+  margin: 0;
+}
+.handbill strong {
+  font-size: clamp(1rem, 1.6vw, 1.24rem);
+  margin: 7px auto 2px;
+}
+.handbill small {
+  font-size: 0.72rem;
+}
+.page-turn {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  justify-content: center;
+  color: #ffda9d;
+  font-weight: 800;
+  font-size: 0.91rem;
+}
+.page-turn button {
+  display: grid;
+  place-items: center;
+  width: 39px;
+  height: 38px;
+  background: none;
+  border: 1px solid #ffda9d85;
+  border-radius: 50%;
+  color: inherit;
+  font-size: 1.25rem;
+}
+.page-turn button:disabled {
+  opacity: 0.35;
+}
+.crew-pick {
+  margin-top: 16px;
+}
+.crew-bar,
+.crew-result,
+.crew-sides,
+.crew-option,
+.crew-result > span {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.crew-bar {
+  margin-bottom: 10px;
+}
+.crew-bar strong {
+  font: 900 1.56rem var(--display);
+  letter-spacing: -0.045em;
+}
+.crew-bar button,
+.crew-side button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 0.87rem;
+  font-weight: 750;
+  padding: 7px 0;
+}
+.crew-bar button {
+  color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.crew-sides {
+  align-items: stretch;
+}
+.crew-option,
+.crew-side {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  background: none;
+  padding: 4px 0;
+  border: 0;
+}
+.crew-side b {
+  padding-left: 10px;
+}
+.crew-side > div {
+  padding-top: 4px;
+}
+.crew-side button {
+  overflow-wrap: anywhere;
+  text-align: left;
+  margin-right: 9px;
+}
+.crew-side button:hover {
+  text-decoration: underline;
+}
+.crew-option {
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  padding: 8px;
+  justify-content: center;
+}
+.crew-option[aria-pressed='true'] {
+  border-color: var(--green);
+  background: var(--leaf);
+}
+.crew-flag {
+  display: inline-block;
+  color: #fff4ce;
+  background: #ac311d;
+  font: italic 900 1.04rem/1.18 var(--display);
+  padding: 6px 20px 6px 10px;
+  clip-path: polygon(0 0, 100% 0, 88% 50%, 100% 100%, 0 100%);
+  white-space: nowrap;
+}
+.flag-1 {
+  background: #22547b;
+}
+.crew-result {
+  justify-content: center;
+  margin: 12px auto 18px;
+  gap: 16px;
+}
+.crew-result b {
+  font: 900 1.45rem var(--display);
+}
+.crew-result .crew-ahead b {
+  color: var(--green);
+}
+.play-time .crew-flag {
+  font-size: 0.86rem;
+}
+.controller-panel:has(.crew-flag) .clock-track {
+  width: 13vw;
+}
+.controller-panel:has(.crew-flag) .play-time {
+  gap: 2px;
+  font-size: 0.75rem;
+}
+@media (max-width: 760px) {
+  .catalog .game-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .catalog-head {
+    display: block;
+  }
+  .bill-tabs {
+    margin: 10px 0 15px;
+    max-width: 100%;
+  }
+  .bill-tabs button {
+    font-size: 0.83rem;
+  }
+  .catalog .poster-copy {
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 8px;
+  }
+  .catalog .poster-copy strong {
+    font-size: clamp(0.91rem, 3.8vw, 1.22rem);
+  }
+  .box-title h1 {
+    font-size: clamp(1.15rem, 5.1vw, 1.7rem);
+  }
+  .handbill {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin: 12px auto 10px;
+  }
+  .handbill strong {
+    font-size: clamp(0.81rem, 3.67vw, 1.08rem);
+  }
+  .handbill button {
+    padding: 4px;
+  }
+  .box-foot {
+    font-size: 0.71rem;
+  }
+  .box-foot div {
+    gap: 9px;
+  }
+  .page-turn button {
+    width: 36px;
+    height: 35px;
+  }
+  .crew-option {
+    padding: 7px 4px;
+    font-size: 0.85rem;
+  }
+  .crew-flag {
+    font-size: 0.92rem;
+  }
+}
+.gate-stub:has(:nth-child(7)) {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  max-width: 314px;
+  gap: 8px;
+}
+.crew-column {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+.crew-column button {
+  width: 100%;
+}
+.crew-names {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+  font: 900 1.1rem/1.24 var(--display);
+  overflow-wrap: anywhere;
+}
+.crew-cast {
+  padding: 15px 0;
+  border-bottom: 1px solid var(--line);
+}
+.crew-cast > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 11px 0;
+  font-size: 0.97rem;
+  overflow-wrap: anywhere;
+}
+.crew-cast > div span {
+  font-weight: 700;
+  font-size: 0.82rem;
+  color: var(--green);
+  white-space: nowrap;
+}
+.crew-result .crew-ahead {
+  position: relative;
+}
+.crew-result .crew-ahead:before {
+  content: '♛';
+  position: absolute;
+  font: 1.4rem Georgia;
+  top: -20px;
+  left: 0;
+  color: var(--green);
+  transform: rotate(-14deg);
+}

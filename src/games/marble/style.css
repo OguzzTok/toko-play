@@ -1,0 +1,145 @@
+.mb-wrap {
+  position: relative;
+  max-width: 670px;
+  margin: auto;
+  background: #112f39 url(../../../assets/grain.svg);
+  color: #ffebbc;
+  border-radius: 32px 32px 16px 16px;
+  padding: 10px 0;
+  border: 3px double #e1ae66;
+  box-shadow: 0 4px 0 #331c15;
+}
+.mb-heading,
+.mb-controls,
+.mb-chips,
+.mb-heading b,
+.mb-chips li,
+.mb-stats {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: 7px;
+}
+.mb-heading {
+  font-size: 0.86rem;
+  font-weight: 800;
+  line-height: 1.3;
+}
+.mb-no {
+  display: inline-grid;
+  place-content: center;
+  width: 26px;
+  aspect-ratio: 1;
+  background: radial-gradient(circle, #fff4d7 44%, var(--ball) 47%);
+  color: #122838;
+  border-radius: 50%;
+  font: bold 0.74rem Arial;
+  flex-shrink: 0;
+  border: 1px solid #ffe8c7aa;
+}
+.mb-table {
+  width: min(100%, 56svh);
+  aspect-ratio: 114/108;
+  position: relative;
+  margin: auto;
+}
+.mb-table[tabindex] {
+  cursor: crosshair;
+  touch-action: none;
+}
+.mb-table canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.mb-controls button {
+  display: grid;
+  justify-items: center;
+  align-items: center;
+  align-content: center;
+  flex: 1;
+  background: transparent;
+  border: 0;
+  color: #fff0c7;
+  font-weight: 800;
+  min-height: 66px;
+  font-size: 0.95rem;
+  line-height: 1.1;
+}
+.mb-controls [aria-pressed='true'] {
+  color: #ffbc46;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.mb-controls button:disabled {
+  opacity: 0.5;
+}
+.mb-controls small {
+  font-size: 0.7rem;
+  font-weight: 500;
+}
+.mb-controls b {
+  font: 900 2rem/0.7 var(--display);
+}
+.mb-controls i {
+  width: 23px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(at 28% 27%, white, #a7b9b5 26%, #384855 60%, #fff);
+  border: 1px solid #eecb8a;
+}
+.mb-controls [data-mb-fire] {
+  flex: none;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: #cb4024;
+  box-shadow:
+    0 5px #792716,
+    0 6px 0 3px #0b171b;
+  border: 3px solid #f6bb66;
+  font: italic 900 1.48rem var(--display);
+}
+.mb-controls [data-mb-fire]:active {
+  transform: translateY(4px);
+}
+.mb-controls {
+  margin: 0 3% 8px;
+}
+.mb-rest {
+  display: block;
+  text-align: center;
+  font: 900 1.6rem var(--display);
+  min-height: 40px;
+}
+.mb-chips {
+  flex-wrap: wrap;
+  justify-content: center;
+  padding: 0 8px;
+  margin: 2px;
+  list-style: none;
+  gap: 6px 15px;
+  font-size: 0.85rem;
+}
+.mb-chips li {
+  overflow-wrap: anywhere;
+}
+.mb-chips b {
+  color: #ffbf69;
+}
+.controller-panel .mb-hint {
+  text-align: center;
+  font-size: clamp(1.4rem, 6.5vw, 2rem);
+  margin: 0 auto 14px;
+}
+.mb-stats span {
+  text-align: center;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.mb-stats b {
+  display: block;
+  color: var(--green);
+}

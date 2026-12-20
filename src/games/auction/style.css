@@ -1,0 +1,169 @@
+.au-house {
+  background: #441b26 url(../../../assets/grain.svg);
+  color: #ffedbf;
+  padding: 13px 3% 18px;
+  text-align: center;
+  outline: 1px solid #d2975f;
+  outline-offset: -6px;
+  border-radius: 8px;
+}
+.au-bar,
+.au-desk label,
+.au-desk > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.au-bar {
+  font-weight: 750;
+  color: #ffcd79;
+  font-size: 0.89rem;
+  padding: 0 6px;
+}
+.au-house h1 {
+  color: #ffedbf;
+  font: 900 italic clamp(1.35rem, 6vw, 2rem) var(--display);
+  margin: 13px auto;
+}
+.au-shelf {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3%;
+  margin: 18px auto;
+  border-bottom: 6px double #dfb06c;
+  padding: 0 1% 9px;
+}
+.au-item {
+  position: relative;
+  min-width: 0;
+  color: #ffeec9;
+  padding: 12px 0 7px;
+  background: radial-gradient(ellipse at center 30%, #314b50, #162732 74%);
+  border-radius: 140px 140px 4px 4px;
+  border: 1px solid #ca9d58;
+  transition: transform 0.18s;
+}
+.au-item[aria-pressed='true'] {
+  box-shadow:
+    0 0 0 3px #ffc351,
+    0 0 15px #ed8911;
+  transform: translateY(-7px);
+}
+.au-item svg {
+  width: 95%;
+  margin: auto;
+}
+.au-item strong,
+.au-owner {
+  display: block;
+  font: 900 1.18rem var(--display);
+  color: #ffcf80;
+  overflow-wrap: anywhere;
+}
+.au-owner {
+  font-size: 1rem;
+  color: #fff6d2;
+  margin-top: 8px;
+}
+.au-tag {
+  display: block;
+  font-size: clamp(0.63rem, 2.7vw, 0.95rem);
+  font-weight: 800;
+}
+.au-report {
+  display: block;
+  background: #eed9a7;
+  color: #452527;
+  margin: 5px auto 0;
+  width: max-content;
+  padding: 1px 7px;
+  font: italic 900 0.95rem var(--display);
+  transform: rotate(-6deg);
+}
+.au-report[data-mark='Gerçek'] {
+  background: #a6dec7;
+  color: #072e25;
+}
+.au-report[data-mark='Sahte'] {
+  background: #b33520;
+  color: #fff4da;
+  outline: 1px solid #e14d35;
+  outline-offset: 2px;
+}
+.au-desk {
+  margin: 0 4%;
+}
+.au-desk label {
+  font: 900 1.4rem var(--display);
+  color: #ffce7b;
+  white-space: nowrap;
+}
+.au-desk input {
+  min-width: 0;
+  flex: 1;
+  accent-color: #f6b757;
+  height: 40px;
+}
+.au-desk button {
+  border: none;
+  background: transparent;
+  font-size: 0.86rem;
+  font-weight: 800;
+  padding: 5px;
+  min-height: 48px;
+}
+.au-desk button[aria-pressed='true'] {
+  color: #ffca61;
+  text-decoration: underline;
+}
+.au-desk [data-au-send] {
+  font: italic 900 1.18rem var(--display);
+  padding: 11px 19px;
+  background: #ffc465;
+  color: #431e20;
+  border-radius: 5px 25px 25px 5px;
+  box-shadow: 0 4px #9e522d;
+}
+.au-desk button:disabled {
+  opacity: 0.5;
+}
+.au-bids {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(126px, 45%), 1fr));
+  gap: 6px;
+  margin-top: 13px;
+}
+.au-bids span {
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+.au-bids b {
+  color: #ffce86;
+  display: block;
+}
+.au-tied {
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+}
+.au-final {
+  font: 900 1.3rem var(--display);
+  text-align: center;
+  color: var(--green);
+  overflow-wrap: anywhere;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .au-report {
+    animation: au-mark 0.35s ease-out both;
+  }
+  .au-owner {
+    animation: au-mark 0.4s 0.28s both;
+  }
+  @keyframes au-mark {
+    from {
+      scale: 1.42;
+      opacity: 0;
+      rotate: -9deg;
+    }
+  }
+}
