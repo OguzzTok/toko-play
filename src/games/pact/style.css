@@ -1,0 +1,201 @@
+.pc-market {
+  position: relative;
+  padding: 0 4% 12px;
+  background: #132c3b url(../../../assets/grain.svg);
+  color: #ffefc9;
+  text-align: center;
+  border-radius: 5px 5px 15px 15px;
+  box-shadow: 0 4px #9d3e28;
+}
+.pc-awning {
+  height: 29px;
+  margin: 0 -5% 7px;
+  background: repeating-linear-gradient(90deg, #af3728 0 8.333%, #ffe4a7 8.333% 16.666%);
+  mask: radial-gradient(ellipse 50% 100% at top, black 99%, transparent) 0 0/8.333% 100%;
+  filter: drop-shadow(0 2px #000);
+}
+.pc-clock,
+.pc-order,
+.pc-your,
+.pc-stall,
+.pc-stall > div,
+.pc-your > div,
+.pc-actions,
+.pc-message,
+.pc-message span,
+.pc-swap,
+.pc-result {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.pc-clock {
+  font-size: 0.82rem;
+  color: #ffcf76;
+  font-weight: 750;
+}
+.pc-order {
+  justify-content: space-evenly;
+  background: #ffebc7 url(../../../assets/grain.svg);
+  color: #132a3a;
+  padding: 6px;
+  border-radius: 3px;
+  transform: rotate(-1deg);
+  margin: 12px 0 16px;
+  font-size: 0.92rem;
+}
+.pc-order span,
+.pc-your {
+  font: italic 900 1.07rem var(--display);
+}
+.pc-order b {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  white-space: nowrap;
+}
+.pc-fruit {
+  width: clamp(24px, 7.5vw, 40px);
+  aspect-ratio: 1;
+  filter: drop-shadow(1px 2px 1px #09192162);
+}
+.pc-stall > div,
+.pc-your > div {
+  gap: 3px;
+  flex-shrink: 0;
+}
+.pc-stall,
+.pc-your {
+  min-height: 62px;
+  border-bottom: 3px double #99714c;
+}
+.pc-your {
+  border: 0;
+}
+.pc-stall button,
+.pc-your button,
+.pc-stall span {
+  min-width: 42px;
+  min-height: 50px;
+  border: 0;
+  background: transparent;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  padding: 2px;
+  font: 800 0.77rem Jakarta;
+  color: #ffe1a7;
+}
+.pc-market button:disabled {
+  opacity: 0.43;
+}
+.pc-market [aria-pressed='true'] {
+  background: #9c3b22;
+  outline: 2px solid #f8b757;
+}
+.pc-stall > b {
+  font-size: 0.85rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.pc-market h2 {
+  font: 900 1.1rem var(--display);
+  color: #ffda8a;
+  margin: 11px 0 3px;
+}
+.pc-actions {
+  position: sticky;
+  bottom: 0;
+  background: #132c3b;
+  justify-content: center;
+  gap: 13px;
+  padding: 11px 0 6px;
+}
+.pc-actions button {
+  border: 0;
+  background: none;
+  font-size: 0.95rem;
+  font-weight: 800;
+  min-height: 44px;
+  padding-inline: 18px;
+}
+.pc-actions [data-pc-send] {
+  background: #efad50;
+  color: #462013;
+  font: italic 900 1.2rem var(--display);
+  border-radius: 28px;
+  box-shadow:
+    inset 0 0 0 3px #efad50,
+    inset 0 0 0 4px #b4562d,
+    0 4px #884727;
+}
+.pc-swap {
+  justify-content: center;
+  border-bottom: 1px dashed #dfbd86;
+  padding: 13px 0;
+  gap: 5px;
+}
+.pc-swap b,
+.pc-message b {
+  flex: 1;
+  font-size: 0.84rem;
+  overflow-wrap: anywhere;
+}
+.pc-mine {
+  color: #ffcc6f;
+}
+.pc-message {
+  width: 100%;
+  font-size: 0.76rem;
+  padding: 9px 0;
+  border: none;
+  background: none;
+  border-bottom: 1px dashed #c3a578;
+}
+.pc-message em {
+  background: #ffd688;
+  color: #172b2e;
+  font: 900 italic 0.94rem var(--display);
+  padding: 8px 6px;
+  border-radius: 8px;
+}
+.pc-wait {
+  display: block;
+  padding: 25px 0;
+  font: italic 900 1.52rem var(--display);
+}
+.pc-result {
+  font: 900 1.3rem var(--display);
+  justify-content: center;
+}
+.host-board .pc-content:has(.pc-stall) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  gap: 8px 16px;
+}
+.host-board .pc-stall span {
+  display: flex;
+  gap: 3px;
+}
+.host-board .pc-fruit {
+  width: 28px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pc-deals .pc-swap .pc-fruit:first-of-type {
+    animation: pc-trade 0.8s 0.7s ease-in-out both;
+  }
+  .pc-deals .pc-swap .pc-fruit:last-of-type {
+    animation: pc-trade 0.8s 0.7s ease-in-out both;
+    --shift: -1;
+  }
+  @keyframes pc-trade {
+    50% {
+      translate: calc(var(--shift, 1) * 70%) calc(var(--shift, 1) * -45%);
+    }
+    to {
+      translate: calc(var(--shift, 1) * (100% + 26px)) 0;
+    }
+  }
+}

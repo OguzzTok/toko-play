@@ -1,0 +1,129 @@
+.ob-stage {
+  text-align: center;
+  max-width: 440px;
+  margin: auto;
+}
+.controller-panel .ob-stage h1 {
+  font: italic 900 clamp(1.12rem, 5.3vw, 1.62rem) var(--display);
+  margin: 4px auto 12px;
+}
+.ob-stage h1 span {
+  font: 800 0.88rem var(--body, sans-serif);
+  color: var(--green);
+  margin-left: 6px;
+}
+.ob-sky {
+  display: block;
+  width: min(100%, 54svh);
+  margin: auto;
+  aspect-ratio: 1;
+  background: #112c42 url(../../../assets/grain.svg);
+  border-radius: 20px;
+  box-shadow: 0 4px #703624;
+}
+.ob-sky[data-ob-sky] {
+  cursor: crosshair;
+  touch-action: none;
+}
+.ob-sky [data-ob-star]:not(.ob-hit) circle {
+  opacity: 0;
+}
+.ob-sky .ob-hit path {
+  fill: #83efc9;
+}
+.ob-race {
+  margin: 18px auto 0;
+}
+.ob-wide {
+  max-width: 680px;
+}
+.ob-wide .ob-sky {
+  max-width: 465px;
+}
+.ob-hud {
+  padding-top: 16px;
+}
+.ob-hud label,
+.ob-hud > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 800;
+  margin: 0 auto;
+  text-align: left;
+}
+.ob-hud label {
+  display: grid;
+  grid-template-columns: 3ch 1fr 4ch;
+  font-size: 0.95rem;
+}
+.ob-hud input {
+  accent-color: var(--green);
+  width: 100%;
+  cursor: pointer;
+  height: 36px;
+  margin: 0;
+}
+.ob-hud output {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.ob-hud > div {
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 7px;
+  font: italic 900 1.4rem var(--display);
+}
+.ob-hud button {
+  font: inherit;
+}
+.ob-hud [data-ob-fire] {
+  border: 0;
+  border-radius: 50%;
+  padding: 13px 25px;
+  background: #b8321a;
+  color: #fff2d3;
+  transform: rotate(-4deg);
+  box-shadow: 0 4px #682b23;
+}
+.ob-hud [data-ob-double] {
+  border-radius: 50%;
+  width: 50px;
+  height: 50px;
+  background: none;
+  border: 2px dashed var(--green);
+  color: var(--green);
+}
+.ob-hud [data-ob-double][aria-pressed='true'] {
+  background: #ffd173;
+  color: #203243;
+  transform: rotate(-12deg);
+}
+.ob-ledger {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+  justify-content: center;
+  margin: 8px 0;
+}
+.ob-ledger span {
+  display: flex;
+  align-items: center;
+  font-weight: 700;
+  font-size: 0.9rem;
+  gap: 5px;
+  padding: 2px;
+}
+.ob-ledger b {
+  color: var(--green);
+}
+.ob-ledger i {
+  width: 14px;
+  height: 14px;
+  border: 2px solid #31273b;
+  border-radius: 50%;
+}
+.ob-ledger .ob-self {
+  border-bottom: 2px solid var(--green);
+}

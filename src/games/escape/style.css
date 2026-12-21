@@ -1,0 +1,207 @@
+.es-night,
+.es-track {
+  position: relative;
+  text-align: center;
+  color: #fff0ce;
+  background: #161b30 url(../../../assets/grain.svg);
+  border-radius: 14px;
+  border: 3px double #d69b57;
+  overflow: hidden;
+}
+.es-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 14px;
+  font: 900 1.28rem var(--display);
+}
+.es-info span {
+  font-size: 1rem;
+  color: #ffbb74;
+}
+.es-info b:last-child,
+.es-racer b {
+  color: #ffce60;
+}
+.es-world {
+  position: relative;
+  overflow: hidden;
+  height: clamp(250px, 54svh, 590px);
+  background: linear-gradient(#45283e, #dd6439 24%, #110e22 24%);
+}
+.es-sky {
+  width: 100%;
+  height: 32%;
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+.es-road {
+  position: absolute;
+  top: 25%;
+  bottom: 10%;
+  width: 100%;
+  isolation: isolate;
+}
+.es-stripes {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 120%;
+}
+.es-stripes path + path {
+  animation: es-run 0.4s linear infinite;
+}
+@keyframes es-run {
+  to {
+    stroke-dashoffset: -21;
+  }
+}
+.es-wave {
+  width: 94%;
+  height: 28%;
+  position: absolute;
+  left: 50%;
+  transform-origin: 50% 100%;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.es-wave > div {
+  display: flex;
+  position: relative;
+  align-items: end;
+  justify-content: center;
+  width: 28%;
+}
+.es-wave svg {
+  width: 100%;
+  max-height: 100%;
+}
+.es-wave b {
+  display: grid;
+  place-content: center;
+  line-height: 1;
+  color: #ac4f15;
+  background: #ffce55;
+  border: 3px solid #ffe6a5;
+  box-shadow: 0 4px #b64a17;
+  border-radius: 50%;
+  width: clamp(26px, 8vw, 50px);
+  aspect-ratio: 1;
+  font-size: clamp(1rem, 5vw, 1.6rem);
+}
+.es-wave b.es-rare {
+  position: absolute;
+  bottom: 75%;
+  background: #fb693a;
+  color: white;
+}
+.es-car {
+  position: absolute;
+  bottom: 2%;
+  width: 20%;
+  height: 35%;
+  transform: translateX(-50%);
+  transition: left 0.13s;
+  pointer-events: none;
+}
+.es-cat {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  overflow: visible;
+  filter: drop-shadow(1px 4px 3px #161224);
+}
+.es-sign {
+  display: grid;
+  place-content: center;
+  position: absolute;
+  left: 50%;
+  top: 17%;
+  white-space: nowrap;
+  transform: translateX(-50%) rotate(-4deg);
+  text-align: center;
+  font: italic 900 clamp(1.34rem, 5.2vw, 2.15rem) var(--display);
+  text-shadow:
+    0 2px 2px #221123,
+    -2px -2px 2px #221123;
+  pointer-events: none;
+}
+.es-lanes {
+  position: absolute;
+  display: flex;
+  inset: 0;
+  touch-action: none;
+}
+.es-lanes button {
+  display: flex;
+  flex: 1;
+  align-items: end;
+  justify-content: center;
+  color: #f7de9d;
+  font: 800 1.44rem Arial;
+  padding: 0 0 6px;
+  background: none;
+  border: none;
+}
+.es-lanes button[aria-pressed='true'] {
+  color: #fff9b8;
+  background: linear-gradient(transparent 70%, #ffd78624);
+  box-shadow: inset 0 -4px #ffc457;
+}
+.es-night button[data-es-jump] {
+  margin: 12px auto 16px;
+  padding: 9px 32px;
+  min-width: 148px;
+  color: #fff2cf;
+  font: italic 900 1.35rem var(--display);
+  background: #be3927;
+  border: 2px solid #ffb855;
+  box-shadow: 0 4px #73261d;
+  border-radius: 40px;
+  touch-action: manipulation;
+}
+.es-night button[data-es-jump]:disabled {
+  opacity: 0.7;
+  background: #40445b;
+}
+.es-track .es-sky {
+  position: relative;
+  display: block;
+  background: linear-gradient(#45283e, #dd6439);
+  height: 145px;
+}
+.es-grid {
+  margin: 10px auto;
+  padding: 0 15px;
+}
+.es-racer {
+  display: grid;
+  grid-template-columns: 25% 1fr 2.6em;
+  align-items: center;
+  padding: 4px 0;
+  text-align: left;
+  border-bottom: 1px solid #fcd89044;
+  gap: 15px;
+}
+.es-racer strong {
+  overflow-wrap: anywhere;
+}
+.es-racer span {
+  position: relative;
+  height: 38px;
+  margin-right: 20px;
+  background: linear-gradient(#f7cc6f, #f7cc6f) left center/var(--race) 3px no-repeat;
+}
+.es-racer .es-cat {
+  width: 32px;
+  position: absolute;
+  left: var(--race);
+  transform: translateX(-30%);
+  transition: left 0.3s;
+}
+.es-racer b {
+  text-align: right;
+  font: 900 1.28rem var(--display);
+}

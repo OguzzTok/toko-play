@@ -1,0 +1,120 @@
+.mi-hall {
+  background: #12263d url(../../../assets/grain.svg);
+  color: #ffdfa6;
+  border-radius: 70px 70px 14px 14px;
+  border: 4px double #b78951;
+  box-shadow: 0 4px #6b3524;
+  text-align: center;
+  padding: 10px 0 15px;
+  overflow: hidden;
+}
+.mi-mast {
+  display: flex;
+  justify-content: space-evenly;
+  align-items: center;
+  font-size: 0.84rem;
+  min-height: 50px;
+}
+.mi-mast b,
+.mi-hint {
+  font: italic 900 1.44rem var(--display);
+}
+.mi-board {
+  position: relative;
+  background: radial-gradient(ellipse at center, #26505f65, transparent);
+  margin: auto;
+  width: min(100%, 60svh);
+}
+.mi-board svg {
+  display: block;
+  width: 100%;
+}
+.mi-board button {
+  position: absolute;
+  width: calc(100% / (var(--cells) + 2));
+  height: calc(100% / var(--cells));
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  touch-action: manipulation;
+}
+.mi-board button:is(:hover, :focus-visible):enabled {
+  outline: 2px solid #f0c478;
+  outline-offset: -1px;
+}
+.mi-lens {
+  transition: transform 0.17s ease-out;
+}
+.mi-star {
+  stroke: #e3b976;
+  fill: #71452c;
+  stroke-width: 2;
+}
+.mi-gem {
+  stroke: #ffe0a6;
+  fill: #307c7b;
+}
+.mi-lit,
+.mi-solved .mi-gem {
+  fill: #ffdc6a;
+  stroke: white;
+  filter: drop-shadow(0 0 6px #f29231);
+}
+.mi-solved .mi-gem {
+  fill: #54e3c4;
+}
+.mi-beam polyline {
+  stroke: #ff822e;
+  stroke-width: 9;
+  stroke-linejoin: round;
+  fill: none;
+  filter: drop-shadow(0 0 6px #ff922876);
+}
+.mi-beam polyline + polyline {
+  stroke: #fff9c7;
+  stroke-width: 4;
+  stroke-dasharray: 15 3;
+  animation: mi-ray 0.7s linear infinite;
+}
+.mi-solved .mi-beam polyline:first-child {
+  stroke: #39bba5;
+}
+@keyframes mi-ray {
+  to {
+    stroke-dashoffset: -36;
+  }
+}
+.mi-hint {
+  margin-top: 16px;
+  color: #fff1d4;
+}
+.mi-solved .mi-hint {
+  color: #7ce8c6;
+}
+.mi-host {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.mi-host .mi-hall {
+  flex: 2 1 300px;
+}
+.mi-race {
+  flex: 1 1 165px;
+}
+.mi-race div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+  border-bottom: 1px dashed var(--line-dark);
+  padding: 6px;
+}
+.mi-race b {
+  overflow-wrap: anywhere;
+}
+.mi-race span {
+  font: 900 1.17rem var(--display);
+  color: var(--green);
+}
